@@ -9,5 +9,7 @@ namespace Domain.Models
         public DateTime StartDate { get; set; }
         public decimal Price { get; set; }
         public int Capacity { get; set; }
+
+        public ICollection<BookingModel> Bookings { get; set; } = new List<BookingModel>();
     }
 }
