@@ -6,7 +6,7 @@ namespace Repository.Repositories
 {
     public class RegisterRepository : BaseRepository<RegisterModel>, IRegisterRepository
     {
-        public RegisterRepository() : base(new AppDbContext()) { }
+        public RegisterRepository(AppDbContext context) : base(context) { }
 
     }
 }
