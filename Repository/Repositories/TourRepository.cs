@@ -6,6 +6,6 @@ namespace Repository.Repositories
 {
     public class TourRepository : BaseRepository<TourModel>, ITourRepository
     {
-        public TourRepository() : base(new AppDbContext()) { }
+        public TourRepository(AppDbContext context) : base(context) { }
     }
 }

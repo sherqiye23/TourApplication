@@ -6,6 +6,6 @@ namespace Repository.Repositories
 {
     public class BookingRepository : BaseRepository<BookingModel>, IBookingRepository
     {
-        public BookingRepository() : base(new AppDbContext()) { }
+        public BookingRepository(AppDbContext context) : base(context) { }
     }
 }
