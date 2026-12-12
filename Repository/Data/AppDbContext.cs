@@ -1,4 +1,5 @@
 ﻿using Domain.Models;
+using Domain.Models.Base_Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace Repository.Data
