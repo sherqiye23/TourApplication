@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="Domain/Domain.csproj" Id="90be03f9-a488-4535-b6ca-b0afa8933a9e" />
   <Project Path="TourApplication/TourApplication.csproj" />
 </Solution>
