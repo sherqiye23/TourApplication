@@ -1,4 +1,6 @@
 <Solution>
   <Project Path="Domain/Domain.csproj" Id="90be03f9-a488-4535-b6ca-b0afa8933a9e" />
+  <Project Path="Repository/Repository.csproj" Id="cb565325-4a3b-498e-a517-86b35f487639" />
+  <Project Path="Service/Service.csproj" Id="d5535e53-f0c3-40de-b3ad-1f3ef0a653ad" />
   <Project Path="TourApplication/TourApplication.csproj" />
 </Solution>
