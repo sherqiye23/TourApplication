@@ -55,7 +55,7 @@ namespace Service.Services
             (toDate == null || x.StartDate <= toDate));
 
             if (sortType == SortType.ASC) finded = finded.OrderBy(p => p.Price).ToList();
-            else finded = finded.OrderBy(p => p.Price).ToList();
+            else finded = finded.OrderByDescending(p => p.Price).ToList();
 
             if (finded.Count == 0) throw new Exception(TourErrorMessages.EmptyTourTable);
             return finded;
