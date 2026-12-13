@@ -12,7 +12,7 @@ namespace Service.Services.IServices
         List<TourModel> GetAll();
         List<TourModel> SearchTours(string keyword);
         int GetAvailableSeats(int tourId);
-        List<TourModel> GetMostBookedTours(int topCount);
+        List<(TourModel Tour, int TotalBookedSeats)> GetMostBookedTours(int topCount);
         List<TourModel> FilterTours(
             string? destination, 
             decimal? minPrice, 

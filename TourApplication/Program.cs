@@ -7,7 +7,7 @@ using Service.Services;
 Console.WriteLine("Hello, World!");
 
 
-//AppDbContext context = new AppDbContext();
-//UnitOfWork unitOfWork = new UnitOfWork(context);
-//TourService tourService = new TourService(unitOfWork);
+AppDbContext context = new AppDbContext();
+UnitOfWork unitOfWork = new UnitOfWork(context);
+TourService tourService = new TourService(unitOfWork);
 
