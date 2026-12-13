@@ -1,0 +1,20 @@
+﻿namespace Service.Helpers.Constants
+{
+    public static class RegisterErrorMessages
+    {
+        public const string InvalidUserId = "UserId must be greater than 0";
+        public const string UserNotFound = "User not found";
+        public const string EmptyUserTable = "No Users";
+
+        public const string FullNameRequired = "Full name is required";
+        public const string InvalidFullName = "Full name must not contain digits";
+        public const string EmailRequired = "Email is required";
+        public const string InvalidEmail = "Invalid email format";
+        public const string EmailAlreadyExists = "Email already exists";
+        public const string PasswordRequired = "Password is required";
+        public const string InvalidPassword = "Password must be minimum 8 characters, uppercase, lowercase, digit and special character";
+        public const string ConfirmPasswordRequired = "Password confirmation is required";
+        public const string PasswordMismatch = "Passwords do not match";
+        public const string LoginError = "Invalid email or password";
+    }
+}
