@@ -9,11 +9,10 @@ namespace Repository.Repositories
         public IRegisterRepository RegisterRepository { get; }
         public ITourRepository TourRepository { get; }
         public IBookingRepository BookingRepository { get; }
-
+        
         public UnitOfWork(AppDbContext context)
         {
             _context = context;
-
             RegisterRepository = new RegisterRepository(_context);
             TourRepository = new TourRepository(_context);
             BookingRepository = new BookingRepository(_context);
