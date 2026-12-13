@@ -18,13 +18,11 @@ namespace Repository.Repositories
         public void Create(T entity)
         {
             _dbSet.Add(entity);
-            _context.SaveChanges();
         }
 
         public void Delete(T entity)
         {
             _dbSet.Remove(entity);
-            _context.SaveChanges();
         }
 
         public List<T> GetAll(params string[] includes)
@@ -44,7 +42,6 @@ namespace Repository.Repositories
         public void Update(T entity)
         {
             _dbSet.Update(entity);
-            _context.SaveChanges();
         }
         public List<T> Find(Expression<Func<T, bool>> predicate)
         {
