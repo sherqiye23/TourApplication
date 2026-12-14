@@ -4,8 +4,6 @@ using Repository.Repositories.IRepositories;
 using Service.Helpers.Constants;
 using Service.Helpers.Enums;
 using Service.Services.IServices;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Service.Services
 {
