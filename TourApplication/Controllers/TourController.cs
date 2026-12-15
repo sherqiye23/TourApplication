@@ -2,6 +2,7 @@
 using Service.Helpers.Constants.Error;
 using Service.Helpers.Constants.Success;
 using Service.Helpers.Constants.Warning;
+using Service.Helpers.Enums;
 using Service.Services.IServices;
 using ShopApplication.UI;
 using System.Globalization;
@@ -237,11 +238,7 @@ namespace TourApplication.Controllers
                 ConsoleUi.Prompt($"Enter tour id ({ConsoleUi.BackHint}): ");
                 string? input = ConsoleUi.ReadInput();
 
-                if (input is null ||
-                    string.Equals(input, "exit", StringComparison.OrdinalIgnoreCase))
-                {
-                    return;
-                }
+                if (input is null || string.Equals(input, "exit", StringComparison.OrdinalIgnoreCase)) return;
 
                 if (!int.TryParse(input, out int id) || id <= 0)
                 {
@@ -284,7 +281,7 @@ namespace TourApplication.Controllers
 
                 if (tourDate is null || string.Equals(tourDate, "exit", StringComparison.OrdinalIgnoreCase))
                     return;
-                
+
                 DateTime startDate = existingTour.StartDate;
 
                 if (!string.IsNullOrWhiteSpace(tourDate))
@@ -354,7 +351,260 @@ namespace TourApplication.Controllers
                 }
             }
         }
+        public void SearchTours()
+        {
+            bool hasTours = false;
+            ConsoleUi.RunOperation(() =>
+            {
+                var tours = _tourService.GetAll();
 
+                if (tours.Count == 0)
+                {
+                    ConsoleUi.Info(TourErrorMessages.EmptyTourTable);
+                    return;
+                }
+
+                ConsoleUi.TourTable(tours);
+                hasTours = true;
+            });
+            if (!hasTours) return;
+            while (true)
+            {
+                ConsoleUi.Prompt($"Enter keyword ({ConsoleUi.BackHint}): ");
+                string? keyword = ConsoleUi.ReadInput();
+
+                if (keyword is null || string.Equals(keyword, "exit", StringComparison.OrdinalIgnoreCase))
+                    return;
+                ConsoleUi.RunOperation(() =>
+                {
+                    var tours = _tourService.SearchTours(keyword);
+                    if (tours.Count == 0)
+                    {
+                        ConsoleUi.Info(TourWarningMessages.FoundTour);
+                        return;
+                    }
+                    ConsoleUi.TourTable(tours);
+                });
+            }
+        }
+        public void GetAvailableSeatsTours()
+        {
+            bool hasTours = false;
+            ConsoleUi.RunOperation(() =>
+            {
+                var tours = _tourService.GetAll();
+
+                if (tours.Count == 0)
+                {
+                    ConsoleUi.Info(TourErrorMessages.EmptyTourTable);
+                    return;
+                }
+
+                ConsoleUi.TourTable(tours);
+                hasTours = true;
+            });
+            if (!hasTours) return;
+            while (true)
+            {
+                ConsoleUi.Prompt($"Enter tour id ({ConsoleUi.BackHint}): ");
+                string? input = ConsoleUi.ReadInput();
+
+                if (input is null || string.Equals(input, "exit", StringComparison.OrdinalIgnoreCase)) return;
+
+                if (!int.TryParse(input, out int id) || id <= 0)
+                {
+                    ConsoleUi.Error(TourWarningMessages.CorrectId);
+                    continue;
+                }
+                ConsoleUi.RunOperation(() =>
+                {
+                    int availableSeats = _tourService.GetAvailableSeats(id);
+
+                    ConsoleUi.Info($"{TourWarningMessages.AvailableSeats} {availableSeats}");
+                });
+            }
+        }
+        public void GetMostBookedTours()
+        {
+            bool hasTours = false;
+            ConsoleUi.RunOperation(() =>
+            {
+                var tours = _tourService.GetAll();
+
+                if (tours.Count == 0)
+                {
+                    ConsoleUi.Info(TourErrorMessages.EmptyTourTable);
+                    return;
+                }
+
+                ConsoleUi.TourTable(tours);
+                hasTours = true;
+            });
+            if (!hasTours) return;
+            while (true)
+            {
+                ConsoleUi.Prompt($"Enter top count ({ConsoleUi.BackHint}): ");
+                string? input = ConsoleUi.ReadInput();
+
+                if (input is null || string.Equals(input, "exit", StringComparison.OrdinalIgnoreCase)) return;
+
+                if (!int.TryParse(input, out int topCount) || topCount <= 0)
+                {
+                    ConsoleUi.Error(TourWarningMessages.CorrectNumber);
+                    continue;
+                }
+                ConsoleUi.RunOperation(() =>
+                {
+                    var mostTours = _tourService.GetMostBookedTours(topCount);
+                    if (mostTours.Count == 0)
+                    {
+                        ConsoleUi.Info(TourWarningMessages.FoundTour);
+                        return;
+                    }
+                    ConsoleUi.MostBookedToursTable(mostTours);
+                });
+            }
+        }
+        public void FilterTours()
+        {
+            bool hasTours = false;
+            ConsoleUi.RunOperation(() =>
+            {
+                var tours = _tourService.GetAll();
+
+                if (tours.Count == 0)
+                {
+                    ConsoleUi.Info(TourErrorMessages.EmptyTourTable);
+                    return;
+                }
+
+                ConsoleUi.TourTable(tours);
+                hasTours = true;
+            });
+            if (!hasTours) return;
+            while (true)
+            {
+                ConsoleUi.Prompt($"Enter tour destination ({ConsoleUi.BackHint}): ");
+                string? tourDestination = ConsoleUi.ReadInput();
+
+                if (tourDestination is null || string.Equals(tourDestination, "exit", StringComparison.OrdinalIgnoreCase)) return;
+
+                if (string.IsNullOrWhiteSpace(tourDestination))
+                {
+                    tourDestination = null;
+                }
+
+                ConsoleUi.Prompt($"Enter from date (dd.mm.yyyy) ({ConsoleUi.BackHint}): ");
+                string? inputFromDate = ConsoleUi.ReadInput();
+
+                if (inputFromDate is null || string.Equals(inputFromDate, "exit", StringComparison.OrdinalIgnoreCase))
+                    return;
+
+                DateTime? fromDate = null;
+
+                if (!string.IsNullOrWhiteSpace(inputFromDate))
+                {
+                    if (!DateTime.TryParseExact(inputFromDate, "dd.MM.yyyy",
+                        CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime parsedDate))
+                    {
+                        ConsoleUi.Error(TourErrorMessages.InvalidTourStartDateFormat);
+                        continue;
+                    }
+                    fromDate = parsedDate;
+                }
+
+                ConsoleUi.Prompt($"Enter to date (dd.mm.yyyy) ({ConsoleUi.BackHint}): ");
+                string? inputToDate = ConsoleUi.ReadInput();
+
+                if (inputToDate is null || string.Equals(inputToDate, "exit", StringComparison.OrdinalIgnoreCase))
+                    return;
+
+                DateTime? toDate = null;
+
+                if (!string.IsNullOrWhiteSpace(inputToDate))
+                {
+                    if (!DateTime.TryParseExact(inputToDate, "dd.MM.yyyy",
+                        CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime parsedDate))
+                    {
+                        ConsoleUi.Error(TourErrorMessages.InvalidTourStartDateFormat);
+                        continue;
+                    }
+
+                    toDate = parsedDate;
+                }
+
+                ConsoleUi.Prompt($"Enter min price ({ConsoleUi.BackHint}): ");
+                string? inputMinPrice = ConsoleUi.ReadInput();
+                decimal? tourMinPrice = null;
+
+                if (inputMinPrice is null || string.Equals(inputMinPrice, "exit", StringComparison.OrdinalIgnoreCase))
+                    return;
+
+                if (!string.IsNullOrWhiteSpace(inputMinPrice))
+                {
+                    if (!TryParsePrice(inputMinPrice, out decimal minPrice))
+                    {
+                        ConsoleUi.Error(TourErrorMessages.InvalidTourPrice);
+                        continue;
+                    }
+
+                    tourMinPrice = minPrice;
+                }
+
+                ConsoleUi.Prompt($"Enter tour max price ({ConsoleUi.BackHint}): ");
+                string? inputMaxPrice = ConsoleUi.ReadInput();
+                decimal? tourMaxPrice = null;
+
+                if (inputMaxPrice is null || string.Equals(inputMaxPrice, "exit", StringComparison.OrdinalIgnoreCase))
+                    return;
+
+                if (!string.IsNullOrWhiteSpace(inputMaxPrice))
+                {
+                    if (!TryParsePrice(inputMaxPrice, out decimal maxPrice))
+                    {
+                        ConsoleUi.Error(TourErrorMessages.InvalidTourPrice);
+                        continue;
+                    }
+
+                    tourMaxPrice = maxPrice;
+                }
+
+                ConsoleUi.Prompt($"Enter sort type (1 - ASC, 2 - DESC) ({ConsoleUi.BackHint}): ");
+                string? inputSort = ConsoleUi.ReadInput();
+
+                if (inputSort is null ||
+                    string.Equals(inputSort, "exit", StringComparison.OrdinalIgnoreCase))
+                    return;
+
+                if (!int.TryParse(inputSort, out int sort) || (sort != 1 && sort != 2))
+                {
+                    ConsoleUi.Error("Invalid sort type.");
+                    continue;
+                }
+
+                SortType sortType = (SortType)sort;
+
+                ConsoleUi.RunOperation(() =>
+                {
+                    var tours = _tourService.FilterTours(
+                        tourDestination,
+                        tourMinPrice,
+                        tourMaxPrice,
+                        fromDate,
+                        toDate,
+                        sortType
+                    );
+
+                    if (tours.Count == 0)
+                    {
+                        ConsoleUi.Info(TourWarningMessages.FoundTour);
+                        return;
+                    }
+
+                    ConsoleUi.TourTable(tours);
+                });
+            }
+        }
 
         private static bool TryParsePrice(string input, out decimal price)
         {
