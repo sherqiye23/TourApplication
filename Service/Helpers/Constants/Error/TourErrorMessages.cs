@@ -1,4 +1,4 @@
-﻿namespace Service.Helpers.Constants
+﻿namespace Service.Helpers.Constants.Error
 {
     public static class TourErrorMessages
     {
@@ -6,10 +6,11 @@
         public const string InvalidTourNameException = "Tour name must be between 1 and 50 characters";
         public const string InvalidTourDestinationException = "Tour destination must be between 1 and 20 characters";
         public const string InvalidTourStartDateException = "Please select a valid start date";
+        public const string InvalidTourStartDateFormat = "Invalid date format (dd.mm.yyyy)";
         public const string InvalidTourPrice = "Price cannot be less than 0";
         public const string InvalidTourCapacity = "Capacity must be greater than 0";
         public const string EmptyTourTable = "No Tours";
         public const string InvalidTopCount = "Top count must be greater than 0";
-        public const string InvalidTourId = "TourId must be greater than 0";
+        public const string InvalidTourId = "TourId must be greater than 0";        
     }
 }

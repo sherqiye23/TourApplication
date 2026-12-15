@@ -1,8 +1,7 @@
 ﻿using Domain.Models;
-using Service.Helpers.Constants;
+using Service.Helpers.Constants.Error;
 using Service.Services.IServices;
 using ShopApplication.UI;
-using System.Text.RegularExpressions;
 
 namespace TourApplication.Controllers
 {

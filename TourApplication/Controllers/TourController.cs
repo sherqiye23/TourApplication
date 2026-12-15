@@ -1,6 +1,367 @@
-﻿namespace TourApplication.Controllers
+﻿using Domain.Models;
+using Service.Helpers.Constants.Error;
+using Service.Helpers.Constants.Success;
+using Service.Helpers.Constants.Warning;
+using Service.Services.IServices;
+using ShopApplication.UI;
+using System.Globalization;
+
+namespace TourApplication.Controllers
 {
     public class TourController
     {
+        private readonly ITourService _tourService;
+        public TourController(ITourService tourService)
+        {
+            _tourService = tourService;
+        }
+
+        public void GetAllTour()
+        {
+            ConsoleUi.RunOperation(() =>
+            {
+                var tours = _tourService.GetAll();
+
+                if (tours.Count == 0)
+                {
+                    ConsoleUi.Info(TourErrorMessages.EmptyTourTable);
+                    return;
+                }
+                ConsoleUi.TourTable(tours);
+            });
+        }
+        public void GetByIdTour()
+        {
+            bool hasTours = false;
+            ConsoleUi.RunOperation(() =>
+            {
+                var tours = _tourService.GetAll();
+
+                if (tours.Count == 0)
+                {
+                    ConsoleUi.Info(TourErrorMessages.EmptyTourTable);
+                    return;
+                }
+
+                ConsoleUi.TourTable(tours);
+                hasTours = true;
+            });
+            if (!hasTours) return;
+
+            while (true)
+            {
+                ConsoleUi.Prompt($"Enter tour id ({ConsoleUi.BackHint}): ");
+                string? input = ConsoleUi.ReadInput();
+
+                if (input is null ||
+                    string.Equals(input, "exit", StringComparison.OrdinalIgnoreCase))
+                {
+                    return;
+                }
+
+                if (!int.TryParse(input, out int id) || id <= 0)
+                {
+                    ConsoleUi.Error(TourWarningMessages.CorrectId);
+                    continue;
+                }
+
+                bool found = false;
+
+                ConsoleUi.RunOperation(() =>
+                {
+                    var tour = _tourService.GetById(id);
+                    ConsoleUi.TourTable([tour]);
+                    found = true;
+                });
+
+                if (found)
+                {
+                    return;
+                }
+            }
+        }
+        public void CreateTour()
+        {
+            while (true)
+            {
+                ConsoleUi.Prompt($"Enter tour name ({ConsoleUi.BackHint}): ");
+                string? tourName = ConsoleUi.ReadInput();
+
+                if (tourName is null || string.Equals(tourName, "exit", StringComparison.OrdinalIgnoreCase)) return;
+
+                if (string.IsNullOrWhiteSpace(tourName))
+                {
+                    ConsoleUi.Error(TourErrorMessages.InvalidTourNameException);
+                    continue;
+                }
+
+                ConsoleUi.Prompt($"Enter tour destination ({ConsoleUi.BackHint}): ");
+                string? tourDestination = ConsoleUi.ReadInput();
+
+                if (tourDestination is null || string.Equals(tourDestination, "exit", StringComparison.OrdinalIgnoreCase)) return;
+
+                if (string.IsNullOrWhiteSpace(tourDestination))
+                {
+                    ConsoleUi.Error(TourErrorMessages.InvalidTourDestinationException);
+                    continue;
+                }
+
+                ConsoleUi.Prompt($"Enter tour start date (dd.mm.yyyy) ({ConsoleUi.BackHint}): ");
+                string? tourDate = ConsoleUi.ReadInput();
+
+                if (tourDate is null || string.Equals(tourDate, "exit", StringComparison.OrdinalIgnoreCase))
+                    return;
+
+                if (!DateTime.TryParseExact(tourDate, "dd.MM.yyyy",
+                    CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime startDate))
+                {
+                    ConsoleUi.Error(TourErrorMessages.InvalidTourStartDateFormat);
+                    continue;
+                }
+
+                ConsoleUi.Prompt($"Enter tour price ({ConsoleUi.BackHint}): ");
+                string? inputPrice = ConsoleUi.ReadInput();
+                decimal tourPrice;
+
+                if (inputPrice is null || string.Equals(inputPrice, "exit", StringComparison.OrdinalIgnoreCase))
+                    return;
+
+                if (!TryParsePrice(inputPrice, out tourPrice))
+                {
+                    ConsoleUi.Error(TourErrorMessages.InvalidTourPrice);
+                    continue;
+                }
+
+                ConsoleUi.Prompt($"Enter tour capacity ({ConsoleUi.BackHint}): ");
+                string? inputCapacity = ConsoleUi.ReadInput();
+                int tourCapacity;
+
+                if (inputCapacity is null || string.Equals(inputCapacity, "exit", StringComparison.OrdinalIgnoreCase)) return;
+
+                if (!int.TryParse(inputCapacity, out tourCapacity) || tourCapacity <= 0)
+                {
+                    ConsoleUi.Error(TourErrorMessages.InvalidTourCapacity);
+                    continue;
+                }
+
+                bool created = false;
+                ConsoleUi.RunOperation(() =>
+                {
+                    _tourService.Create(new TourModel
+                    {
+                        Name = tourName,
+                        Destination = tourDestination,
+                        Price = tourPrice,
+                        Capacity = tourCapacity,
+                        StartDate = startDate
+                    });
+
+                    created = true;
+                });
+
+                if (created)
+                {
+                    ConsoleUi.Success(TourSuccessMessages.TourCreatedSucces);
+                    return;
+                }
+            }
+        }
+        public void DeleteTour()
+        {
+            bool hasTours = false;
+            ConsoleUi.RunOperation(() =>
+            {
+                var tours = _tourService.GetAll();
+
+                if (tours.Count == 0)
+                {
+                    ConsoleUi.Info(TourErrorMessages.EmptyTourTable);
+                    return;
+                }
+
+                ConsoleUi.TourTable(tours);
+                hasTours = true;
+            });
+            if (!hasTours) return;
+
+            while (true)
+            {
+                ConsoleUi.Prompt($"Enter tour id ({ConsoleUi.BackHint}): ");
+                string? input = ConsoleUi.ReadInput();
+
+                if (input is null ||
+                    string.Equals(input, "exit", StringComparison.OrdinalIgnoreCase))
+                {
+                    return;
+                }
+
+                if (!int.TryParse(input, out int id) || id <= 0)
+                {
+                    ConsoleUi.Error(TourWarningMessages.CorrectId);
+                    continue;
+                }
+
+                bool deleted = false;
+                ConsoleUi.RunOperation(() =>
+                {
+                    _tourService.Delete(id);
+                    deleted = true;
+                });
+
+                if (deleted)
+                {
+                    ConsoleUi.Success(TourSuccessMessages.TourDeletedSucces);
+                    return;
+                }
+            }
+        }
+        public void UpdateTour()
+        {
+            bool hasTours = false;
+            ConsoleUi.RunOperation(() =>
+            {
+                var tours = _tourService.GetAll();
+
+                if (tours.Count == 0)
+                {
+                    ConsoleUi.Info(TourErrorMessages.EmptyTourTable);
+                    return;
+                }
+
+                ConsoleUi.TourTable(tours);
+                hasTours = true;
+            });
+            if (!hasTours) return;
+            while (true)
+            {
+                ConsoleUi.Prompt($"Enter tour id ({ConsoleUi.BackHint}): ");
+                string? input = ConsoleUi.ReadInput();
+
+                if (input is null ||
+                    string.Equals(input, "exit", StringComparison.OrdinalIgnoreCase))
+                {
+                    return;
+                }
+
+                if (!int.TryParse(input, out int id) || id <= 0)
+                {
+                    ConsoleUi.Error(TourWarningMessages.CorrectId);
+                    continue;
+                }
+
+                TourModel? existingTour = null;
+
+                ConsoleUi.RunOperation(() =>
+                {
+                    existingTour = _tourService.GetById(id);
+                });
+
+                if (existingTour is null) continue;
+
+                ConsoleUi.Prompt($"Enter tour name ({existingTour.Name}) ({ConsoleUi.BackHint}): ");
+                string? tourName = ConsoleUi.ReadInput();
+
+                if (tourName is null || string.Equals(tourName, "exit", StringComparison.OrdinalIgnoreCase))
+                    return;
+
+                if (string.IsNullOrWhiteSpace(tourName))
+                {
+                    tourName = existingTour.Name;
+                }
+
+                ConsoleUi.Prompt($"Enter tour destination ({existingTour.Destination}) ({ConsoleUi.BackHint}): ");
+                string? tourDestination = ConsoleUi.ReadInput();
+
+                if (tourDestination is null || string.Equals(tourDestination, "exit", StringComparison.OrdinalIgnoreCase)) return;
+
+                if (string.IsNullOrWhiteSpace(tourDestination))
+                {
+                    tourDestination = existingTour.Destination;
+                }
+
+                ConsoleUi.Prompt($"Enter tour start date ({existingTour.StartDate:dd.MM.yyyy}) ({ConsoleUi.BackHint}): ");
+                string? tourDate = ConsoleUi.ReadInput();
+
+                if (tourDate is null || string.Equals(tourDate, "exit", StringComparison.OrdinalIgnoreCase))
+                    return;
+                
+                DateTime startDate = existingTour.StartDate;
+
+                if (!string.IsNullOrWhiteSpace(tourDate))
+                {
+                    if (!DateTime.TryParseExact(tourDate, "dd.MM.yyyy",
+                        CultureInfo.InvariantCulture, DateTimeStyles.None, out startDate))
+                    {
+                        ConsoleUi.Error(TourErrorMessages.InvalidTourStartDateFormat);
+                        continue;
+                    }
+                }
+
+                ConsoleUi.Prompt($"Enter tour price ({existingTour.Price}) ({ConsoleUi.BackHint}): ");
+                string? inputPrice = ConsoleUi.ReadInput();
+                decimal tourPrice;
+
+                if (inputPrice is null || string.Equals(inputPrice, "exit", StringComparison.OrdinalIgnoreCase))
+                    return;
+
+                if (string.IsNullOrWhiteSpace(inputPrice))
+                {
+                    tourPrice = existingTour.Price;
+                }
+
+                if (!TryParsePrice(inputPrice, out tourPrice))
+                {
+                    ConsoleUi.Error(TourErrorMessages.InvalidTourPrice);
+                    continue;
+                }
+
+                ConsoleUi.Prompt($"Enter tour capacity ({existingTour.Capacity}) ({ConsoleUi.BackHint}): ");
+                string? inputCapacity = ConsoleUi.ReadInput();
+                int tourCapacity;
+
+                if (inputCapacity is null || string.Equals(inputCapacity, "exit", StringComparison.OrdinalIgnoreCase)) return;
+
+                if (string.IsNullOrWhiteSpace(inputCapacity))
+                {
+                    tourCapacity = existingTour.Capacity;
+                }
+
+                if (!int.TryParse(inputCapacity, out tourCapacity) || tourCapacity <= 0)
+                {
+                    ConsoleUi.Error(TourErrorMessages.InvalidTourCapacity);
+                    continue;
+                }
+
+                bool updated = false;
+                ConsoleUi.RunOperation(() =>
+                {
+                    _tourService.Update(id, new TourModel
+                    {
+                        Name = tourName,
+                        Destination = tourDestination,
+                        Price = tourPrice,
+                        Capacity = tourCapacity,
+                        StartDate = startDate
+                    });
+
+                    updated = true;
+                });
+
+                if (updated)
+                {
+                    ConsoleUi.Success(TourSuccessMessages.TourUpdatedSucces);
+                    return;
+                }
+            }
+        }
+
+
+        private static bool TryParsePrice(string input, out decimal price)
+        {
+            const NumberStyles style = NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint;
+            return decimal.TryParse(input.Replace(',', '.'), style, CultureInfo.InvariantCulture, out price)
+                && price >= 0;
+        }
+
     }
 }

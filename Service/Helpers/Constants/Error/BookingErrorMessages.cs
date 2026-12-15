@@ -1,4 +1,4 @@
-﻿namespace Service.Helpers.Constants
+﻿namespace Service.Helpers.Constants.Error
 {
     public static class BookingErrorMessages
     {
