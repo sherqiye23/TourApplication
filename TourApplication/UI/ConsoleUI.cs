@@ -71,6 +71,21 @@ internal static class ConsoleUi
             tours.Select(tour =>
                 new[] { tour.Id.ToString(), tour.Name ?? "", tour.Destination ?? "", tour.StartDate.ToString("g"), tour.Price.ToString(), tour.Capacity.ToString(), tour.CreatedDate.ToString("g") }));
     }
+    public static void MostBookedToursTable(
+    IEnumerable<(TourModel Tour, int TotalBookedSeats)> tours)
+    {
+        int nameWidth = TableNameWidth(30);
+
+        Table(
+            ["ID", "NAME", "TOTAL BOOKED SEATS"],
+            [5, nameWidth, 20],
+            tours.Select(tour => new[]
+            {
+            tour.Tour.Id.ToString(),
+            tour.Tour.Name ?? "",
+            tour.TotalBookedSeats.ToString()
+            }));
+    }
     public static void BookingTable(IEnumerable<BookingModel> bookings)
     {
         int nameWidth = TableNameWidth(70);
