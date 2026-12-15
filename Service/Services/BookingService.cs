@@ -1,7 +1,7 @@
 ﻿using Domain.Enums;
 using Domain.Models;
 using Repository.Repositories.IRepositories;
-using Service.Helpers.Constants;
+using Service.Helpers.Constants.Error;
 using Service.Helpers.Enums;
 using Service.Services.IServices;
 

@@ -1,7 +1,7 @@
 ﻿using Domain.Enums;
 using Domain.Models;
 using Repository.Repositories.IRepositories;
-using Service.Helpers.Constants;
+using Service.Helpers.Constants.Error;
 using Service.Helpers.Enums;
 using Service.Services.IServices;
 
@@ -24,7 +24,7 @@ namespace Service.Services
                 throw new Exception(TourErrorMessages.InvalidTourDestinationException);
             if (tour.StartDate <= DateTime.Now) throw new Exception(TourErrorMessages.InvalidTourStartDateException);
             if (tour.Capacity <= 0) throw new Exception(TourErrorMessages.InvalidTourCapacity);
-            if (tour.Price < 0) throw new Exception(TourErrorMessages.InvalidTourPrice);
+            if (tour.Price <= 0) throw new Exception(TourErrorMessages.InvalidTourPrice);
 
             _unitOfWork.TourRepository.Create(tour);
             _unitOfWork.SaveChanges();
@@ -132,7 +132,7 @@ namespace Service.Services
 
             if (tour.Capacity <= 0) throw new Exception(TourErrorMessages.InvalidTourCapacity);
 
-            if (tour.Price < 0) throw new Exception(TourErrorMessages.InvalidTourPrice);
+            if (tour.Price <= 0) throw new Exception(TourErrorMessages.InvalidTourPrice);
 
             oldTour.Name = tour.Name;
             oldTour.Destination = tour.Destination;
