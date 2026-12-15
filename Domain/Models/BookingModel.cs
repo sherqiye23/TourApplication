@@ -10,5 +10,6 @@ namespace Domain.Models
         public string CustomerName { get; set; }
         public int SeatCount { get; set; }
         public Status Status { get; set; } = Status.Active;
+        public decimal TotalPrice { get; set; }
     }
 }
