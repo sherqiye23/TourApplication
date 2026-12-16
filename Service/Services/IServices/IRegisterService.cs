@@ -9,6 +9,6 @@ namespace Service.Services.IServices
         void Delete(int userId);
         RegisterModel GetById(int userId);
         List<RegisterModel> GetAll();
-        void Login(string email, string password);
+        RegisterModel Login(string email, string password);
     }
 }

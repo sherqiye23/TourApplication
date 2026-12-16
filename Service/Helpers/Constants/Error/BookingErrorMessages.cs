@@ -7,6 +7,9 @@
         public const string InvalidSeatCount = "Seat count must be greater than 0";
         public const string EmptyBookingTable = "No Bookings";
         public const string InvalidBookingId = "BookingId must be greater than 0";
+        public const string InvalidBookingCreatedDateFormat = "Invalid date format (dd.mm.yyyy)";
+        public const string InvalidFromAndToDate = "From date cannot be greater than to date";
+
 
         public static string NotEnoughSeats(int availableSeats)
         {

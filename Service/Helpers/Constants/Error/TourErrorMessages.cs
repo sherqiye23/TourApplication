@@ -7,6 +7,7 @@
         public const string InvalidTourDestinationException = "Tour destination must be between 1 and 20 characters";
         public const string InvalidTourStartDateException = "Please select a valid start date";
         public const string InvalidTourStartDateFormat = "Invalid date format (dd.mm.yyyy)";
+        public const string InvalidFromAndToDate = "From date cannot be greater than to date";
         public const string InvalidTourPrice = "Price cannot be less than 0";
         public const string InvalidTourCapacity = "Capacity must be greater than 0";
         public const string EmptyTourTable = "No Tours";

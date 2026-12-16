@@ -7,6 +7,7 @@ namespace TourApplication.Controllers
 {
     public class UserController
     {
+        public RegisterModel? LoggedInUser { get; private set; }
         private readonly IRegisterService _registerService;
         public UserController(IRegisterService registerService)
         {
@@ -109,10 +110,9 @@ namespace TourApplication.Controllers
                 }
 
                 bool login = false;
-
                 ConsoleUi.RunOperation(() =>
                 {
-                    _registerService.Login(email, password);
+                    LoggedInUser = _registerService.Login(email, password);
                     login = true;
                 });
 
