@@ -1,9 +1,12 @@
-﻿using Domain.Models;
+﻿using Domain.Enums;
+using Domain.Models;
 using Service.Helpers.Constants.Error;
 using Service.Helpers.Constants.Success;
 using Service.Helpers.Constants.Warning;
+using Service.Helpers.Enums;
 using Service.Services.IServices;
 using ShopApplication.UI;
+using System.Globalization;
 
 namespace TourApplication.Controllers
 {
@@ -119,6 +122,389 @@ namespace TourApplication.Controllers
                 }
             }
         }
-        
+        public void CreateBooking(string customerName)
+        {
+            bool hasTours = false;
+            ConsoleUi.RunOperation(() =>
+            {
+                var tours = _tourService.GetAll();
+
+                if (tours.Count == 0)
+                {
+                    ConsoleUi.Info(TourErrorMessages.EmptyTourTable);
+                    return;
+                }
+
+                ConsoleUi.TourTable(tours);
+                hasTours = true;
+            });
+            if (!hasTours) return;
+
+            while (true)
+            {
+                ConsoleUi.Prompt($"Enter tour id ({ConsoleUi.BackHint}): ");
+                string? input = ConsoleUi.ReadInput();
+
+                if (input is null || string.Equals(input, "exit", StringComparison.OrdinalIgnoreCase)) return;
+
+                if (!int.TryParse(input, out int id) || id <= 0)
+                {
+                    ConsoleUi.Error(TourWarningMessages.CorrectId);
+                    continue;
+                }
+                TourModel? existingTour = null;
+
+                ConsoleUi.RunOperation(() =>
+                {
+                    existingTour = _tourService.GetById(id);
+                });
+
+                if (existingTour is null) continue;
+
+                ConsoleUi.Prompt($"Enter seat count ({ConsoleUi.BackHint}): ");
+                string? inputSeatCount = ConsoleUi.ReadInput();
+                int seatCount;
+
+                if (inputSeatCount is null || string.Equals(inputSeatCount, "exit", StringComparison.OrdinalIgnoreCase)) return;
+
+                if (!int.TryParse(inputSeatCount, out seatCount) || seatCount <= 0)
+                {
+                    ConsoleUi.Error(BookingErrorMessages.InvalidSeatCount);
+                    continue;
+                }
+
+                bool created = false;
+                ConsoleUi.RunOperation(() =>
+                {
+                    _bookingService.Create(new BookingModel
+                    {
+                        CustomerName = customerName,
+                        TourId = id,
+                        SeatCount = seatCount,
+                    });
+
+                    created = true;
+                });
+
+                if (created)
+                {
+                    ConsoleUi.Success(BookingSuccessMessages.BookingCreatedSucces);
+                    return;
+                }
+            }
+        }
+        public void UpdateBooking()
+        {
+            bool hasBookings = false;
+
+            ConsoleUi.RunOperation(() =>
+            {
+                var bookings = _bookingService.GetAll();
+
+                if (bookings.Count == 0)
+                {
+                    ConsoleUi.Info(BookingErrorMessages.EmptyBookingTable);
+                    return;
+                }
+
+                ConsoleUi.BookingTable(bookings);
+                hasBookings = true;
+            });
+
+            if (!hasBookings) return;
+
+            while (true)
+            {
+                ConsoleUi.Prompt($"Enter booking id ({ConsoleUi.BackHint}): ");
+                string? input = ConsoleUi.ReadInput();
+
+                if (input is null || string.Equals(input, "exit", StringComparison.OrdinalIgnoreCase)) return;
+
+                if (!int.TryParse(input, out int id) || id <= 0)
+                {
+                    ConsoleUi.Error(BookingWarningMessages.CorrectId);
+                    continue;
+                }
+                BookingModel? existingBooking = null;
+
+                ConsoleUi.RunOperation(() =>
+                {
+                    existingBooking = _bookingService.GetById(id);
+                });
+
+                if (existingBooking is null) continue;
+
+                ConsoleUi.Prompt($"Enter seat count ({existingBooking.SeatCount}) ({ConsoleUi.BackHint}): ");
+                string? inputSeatCount = ConsoleUi.ReadInput();
+                int seatCount;
+
+                if (inputSeatCount is null || string.Equals(inputSeatCount, "exit", StringComparison.OrdinalIgnoreCase)) return;
+
+                if (string.IsNullOrWhiteSpace(inputSeatCount))
+                {
+                    seatCount = existingBooking.SeatCount;
+                }
+                else if (!int.TryParse(inputSeatCount, out seatCount) || seatCount <= 0)
+                {
+                    ConsoleUi.Error(BookingErrorMessages.InvalidSeatCount);
+                    continue;
+                }
+
+                bool updated = false;
+                ConsoleUi.RunOperation(() =>
+                {
+                    _bookingService.Update(id, new BookingModel
+                    {
+                        SeatCount = seatCount
+                    });
+                    updated = true;
+                });
+
+                if (updated)
+                {
+                    ConsoleUi.Success(BookingSuccessMessages.BookingUpdatedSucces);
+                    return;
+                }
+            }
+        }
+        public void GetBookingsByTour()
+        {
+            bool hasTours = false;
+            ConsoleUi.RunOperation(() =>
+            {
+                var tours = _tourService.GetAll();
+
+                if (tours.Count == 0)
+                {
+                    ConsoleUi.Info(TourErrorMessages.EmptyTourTable);
+                    return;
+                }
+
+                ConsoleUi.TourTable(tours);
+                hasTours = true;
+            });
+            if (!hasTours) return;
+
+            while (true)
+            {
+                ConsoleUi.Prompt($"Enter tour id ({ConsoleUi.BackHint}): ");
+                string? input = ConsoleUi.ReadInput();
+
+                if (input is null || string.Equals(input, "exit", StringComparison.OrdinalIgnoreCase)) return;
+
+                if (!int.TryParse(input, out int id) || id <= 0)
+                {
+                    ConsoleUi.Error(TourWarningMessages.CorrectId);
+                    continue;
+                }
+                ConsoleUi.RunOperation(() =>
+                {
+                    var bookings = _bookingService.GetBookingsByTour(id);
+                    if (bookings.Count == 0)
+                    {
+                        ConsoleUi.Info(BookingErrorMessages.EmptyBookingTable);
+                        return;
+                    }
+                    ConsoleUi.BookingTable(bookings);
+                });
+            }
+        }
+        public void SearchBookings()
+        {
+            bool hasBookings = false;
+            ConsoleUi.RunOperation(() =>
+            {
+                var bookings = _bookingService.GetAll();
+                if (bookings.Count == 0)
+                {
+                    ConsoleUi.Info(BookingErrorMessages.EmptyBookingTable);
+                    return;
+                }
+                hasBookings = true;
+            });
+            if (!hasBookings) return;
+            while (true)
+            {
+                ConsoleUi.Prompt($"Enter keyword ({ConsoleUi.BackHint}): ");
+                string? keyword = ConsoleUi.ReadInput();
+
+                if (keyword is null || string.Equals(keyword, "exit", StringComparison.OrdinalIgnoreCase))
+                    return;
+                if (string.IsNullOrWhiteSpace(keyword))
+                {
+                    ConsoleUi.RunOperation(() =>
+                    {
+                        var bookings = _bookingService.GetAll();
+                        ConsoleUi.BookingTable(bookings);
+                    });
+                    continue;
+                }
+                ConsoleUi.RunOperation(() =>
+                {
+                    var bookings = _bookingService.SearchBookings(keyword);
+                    if (bookings.Count == 0)
+                    {
+                        ConsoleUi.Info(BookingWarningMessages.FoundBooking);
+                        return;
+                    }
+                    ConsoleUi.BookingTable(bookings);
+                });
+            }
+        }
+        public void CancelBooking()
+        {
+            bool hasBookings = false;
+            ConsoleUi.RunOperation(() =>
+            {
+                var bookings = _bookingService.GetAll();
+
+                if (bookings.Count == 0)
+                {
+                    ConsoleUi.Info(BookingErrorMessages.EmptyBookingTable);
+                    return;
+                }
+
+                ConsoleUi.BookingTable(bookings);
+                hasBookings = true;
+            });
+            if (!hasBookings) return;
+
+            while (true)
+            {
+                ConsoleUi.Prompt($"Enter booking id ({ConsoleUi.BackHint}): ");
+                string? input = ConsoleUi.ReadInput();
+
+                if (input is null || string.Equals(input, "exit", StringComparison.OrdinalIgnoreCase)) return;
+
+                if (!int.TryParse(input, out int id) || id <= 0)
+                {
+                    ConsoleUi.Error(BookingWarningMessages.CorrectId);
+                    continue;
+                }
+
+                bool cancelled = false;
+                ConsoleUi.RunOperation(() =>
+                {
+                    _bookingService.CancelBooking(id);
+                    cancelled = true;
+                });
+
+                if (cancelled)
+                {
+                    ConsoleUi.Success(BookingSuccessMessages.BookingCancelledSucces);
+                    return;
+                }
+            }
+        }
+        public void FilterBookings()
+        {
+            bool hasBookings = false;
+            ConsoleUi.RunOperation(() =>
+            {
+                var bookings = _bookingService.GetAll();
+                if (bookings.Count == 0)
+                {
+                    ConsoleUi.Info(BookingErrorMessages.EmptyBookingTable);
+                    return;
+                }
+                hasBookings = true;
+            });
+            if (!hasBookings) return;
+            while (true)
+            {
+                ConsoleUi.Prompt($"Enter booking status (1 - Active, 2 - Cancelled) ({ConsoleUi.BackHint}): ");
+                string? inputStatus = ConsoleUi.ReadInput();
+
+                if (inputStatus is null || string.Equals(inputStatus, "exit", StringComparison.OrdinalIgnoreCase))
+                    return;
+
+                Status? status = null;
+                if (!string.IsNullOrWhiteSpace(inputStatus))
+                {
+                    if (!int.TryParse(inputStatus, out int bookStatus)
+                        || (bookStatus != 1 && bookStatus != 2))
+                    {
+                        ConsoleUi.Error("Invalid status type.");
+                        continue;
+                    }
+
+                    status = (Status)bookStatus;
+                }
+
+                ConsoleUi.Prompt($"Enter from date (dd.mm.yyyy) ({ConsoleUi.BackHint}): ");
+                string? inputFromDate = ConsoleUi.ReadInput();
+
+                if (inputFromDate is null || string.Equals(inputFromDate, "exit", StringComparison.OrdinalIgnoreCase))
+                    return;
+
+                DateTime? fromDate = null;
+
+                if (!string.IsNullOrWhiteSpace(inputFromDate))
+                {
+                    if (!DateTime.TryParseExact(inputFromDate, "dd.MM.yyyy",
+                        CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime parsedDate))
+                    {
+                        ConsoleUi.Error(BookingErrorMessages.InvalidBookingCreatedDateFormat);
+                        continue;
+                    }
+                    fromDate = parsedDate;
+                }
+
+                ConsoleUi.Prompt($"Enter to date (dd.mm.yyyy) ({ConsoleUi.BackHint}): ");
+                string? inputToDate = ConsoleUi.ReadInput();
+
+                if (inputToDate is null || string.Equals(inputToDate, "exit", StringComparison.OrdinalIgnoreCase))
+                    return;
+
+                DateTime? toDate = null;
+
+                if (!string.IsNullOrWhiteSpace(inputToDate))
+                {
+                    if (!DateTime.TryParseExact(inputToDate, "dd.MM.yyyy",
+                        CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime parsedDate))
+                    {
+                        ConsoleUi.Error(BookingErrorMessages.InvalidBookingCreatedDateFormat);
+                        continue;
+                    }
+                    toDate = parsedDate;
+                }
+                if (fromDate.HasValue && toDate.HasValue && fromDate > toDate)
+                {
+                    ConsoleUi.Error(BookingErrorMessages.InvalidFromAndToDate);
+                    continue;
+                }
+
+                ConsoleUi.Prompt($"Enter sort type (1 - ASC, 2 - DESC) ({ConsoleUi.BackHint}): ");
+                string? inputSort = ConsoleUi.ReadInput();
+
+                if (inputSort is null || string.Equals(inputSort, "exit", StringComparison.OrdinalIgnoreCase))
+                    return;
+
+                if (!int.TryParse(inputSort, out int sort) || (sort != 1 && sort != 2))
+                {
+                    ConsoleUi.Error("Invalid sort type.");
+                    continue;
+                }
+
+                SortType sortType = (SortType)sort;
+
+                ConsoleUi.RunOperation(() =>
+                {
+                    var bookings = _bookingService.FilterBookings(
+                        status,
+                        fromDate,
+                        toDate,
+                        sortType
+                    );
+
+                    if (bookings.Count == 0)
+                    {
+                        ConsoleUi.Info(BookingWarningMessages.FoundBooking);
+                        return;
+                    }
+                    ConsoleUi.BookingTable(bookings);
+                });
+            }
+        }
     }
 }

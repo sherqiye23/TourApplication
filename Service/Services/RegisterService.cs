@@ -69,7 +69,7 @@ namespace Service.Services
             return user;
         }
 
-        public void Login(string email, string password)
+        public RegisterModel Login(string email, string password)
         {
             if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))  throw new Exception(RegisterErrorMessages.LoginError);
 
@@ -77,6 +77,7 @@ namespace Service.Services
             var user = _unitOfWork.RegisterRepository.Find(x => x.Email.ToLower() == email && x.Password == password).FirstOrDefault();
 
             if (user is null) throw new Exception(RegisterErrorMessages.LoginError);
+            return user;
         }
 
         public void Update(int userId, RegisterModel user)

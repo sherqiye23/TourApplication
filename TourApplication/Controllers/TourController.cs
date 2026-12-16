@@ -3,6 +3,7 @@ using Service.Helpers.Constants.Error;
 using Service.Helpers.Constants.Success;
 using Service.Helpers.Constants.Warning;
 using Service.Helpers.Enums;
+using Service.Services;
 using Service.Services.IServices;
 using ShopApplication.UI;
 using System.Globalization;
@@ -357,14 +358,11 @@ namespace TourApplication.Controllers
             ConsoleUi.RunOperation(() =>
             {
                 var tours = _tourService.GetAll();
-
                 if (tours.Count == 0)
                 {
                     ConsoleUi.Info(TourErrorMessages.EmptyTourTable);
                     return;
                 }
-
-                ConsoleUi.TourTable(tours);
                 hasTours = true;
             });
             if (!hasTours) return;
@@ -373,8 +371,17 @@ namespace TourApplication.Controllers
                 ConsoleUi.Prompt($"Enter keyword ({ConsoleUi.BackHint}): ");
                 string? keyword = ConsoleUi.ReadInput();
 
-                if (keyword is null || string.Equals(keyword, "exit", StringComparison.OrdinalIgnoreCase))
-                    return;
+                if (keyword is null || string.Equals(keyword, "exit", StringComparison.OrdinalIgnoreCase)) return;
+                if (string.IsNullOrWhiteSpace(keyword))
+                {
+                    ConsoleUi.RunOperation(() =>
+                    {
+                        var tours = _tourService.GetAll();
+                        ConsoleUi.TourTable(tours);
+                    });
+                    continue;
+                }
+
                 ConsoleUi.RunOperation(() =>
                 {
                     var tours = _tourService.SearchTours(keyword);
@@ -531,6 +538,11 @@ namespace TourApplication.Controllers
                     }
 
                     toDate = parsedDate;
+                }
+                if (fromDate.HasValue && toDate.HasValue && fromDate > toDate)
+                {
+                    ConsoleUi.Error(TourErrorMessages.InvalidFromAndToDate);
+                    continue;
                 }
 
                 ConsoleUi.Prompt($"Enter min price ({ConsoleUi.BackHint}): ");
