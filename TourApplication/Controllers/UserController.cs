@@ -43,7 +43,6 @@ namespace TourApplication.Controllers
                         ConsoleUi.Error(RegisterErrorMessages.InvalidFullName);
                         continue;
                     }
-
                     break;
                 }
 

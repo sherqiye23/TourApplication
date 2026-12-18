@@ -5,8 +5,9 @@ using Service.Helpers.Constants.Warning;
 using Service.Helpers.Enums;
 using Service.Services;
 using Service.Services.IServices;
-using TourApplication.UI;
 using System.Globalization;
+using System.Text.RegularExpressions;
+using TourApplication.UI;
 
 namespace TourApplication.Controllers
 {
@@ -86,66 +87,90 @@ namespace TourApplication.Controllers
         {
             while (true)
             {
-                ConsoleUi.Prompt($"Enter tour name ({ConsoleUi.BackHint}): ");
-                string? tourName = ConsoleUi.ReadInput();
+                string? tourName;
+                string? tourDestination;
+                string? tourDate;
+                string? inputPrice;
+                string? inputCapacity;
 
-                if (tourName is null || string.Equals(tourName, "exit", StringComparison.OrdinalIgnoreCase)) return;
-
-                if (string.IsNullOrWhiteSpace(tourName))
-                {
-                    ConsoleUi.Error(TourErrorMessages.InvalidTourNameException);
-                    continue;
-                }
-
-                ConsoleUi.Prompt($"Enter tour destination ({ConsoleUi.BackHint}): ");
-                string? tourDestination = ConsoleUi.ReadInput();
-
-                if (tourDestination is null || string.Equals(tourDestination, "exit", StringComparison.OrdinalIgnoreCase)) return;
-
-                if (string.IsNullOrWhiteSpace(tourDestination))
-                {
-                    ConsoleUi.Error(TourErrorMessages.InvalidTourDestinationException);
-                    continue;
-                }
-
-                ConsoleUi.Prompt($"Enter tour start date (dd.mm.yyyy) ({ConsoleUi.BackHint}): ");
-                string? tourDate = ConsoleUi.ReadInput();
-
-                if (tourDate is null || string.Equals(tourDate, "exit", StringComparison.OrdinalIgnoreCase))
-                    return;
-
-                if (!DateTime.TryParseExact(tourDate, "dd.MM.yyyy",
-                    CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime startDate))
-                {
-                    ConsoleUi.Error(TourErrorMessages.InvalidTourStartDateFormat);
-                    continue;
-                }
-
-                ConsoleUi.Prompt($"Enter tour price ({ConsoleUi.BackHint}): ");
-                string? inputPrice = ConsoleUi.ReadInput();
+                DateTime startDate;
                 decimal tourPrice;
-
-                if (inputPrice is null || string.Equals(inputPrice, "exit", StringComparison.OrdinalIgnoreCase))
-                    return;
-
-                if (!TryParsePrice(inputPrice, out tourPrice))
-                {
-                    ConsoleUi.Error(TourErrorMessages.InvalidTourPrice);
-                    continue;
-                }
-
-                ConsoleUi.Prompt($"Enter tour capacity ({ConsoleUi.BackHint}): ");
-                string? inputCapacity = ConsoleUi.ReadInput();
                 int tourCapacity;
 
-                if (inputCapacity is null || string.Equals(inputCapacity, "exit", StringComparison.OrdinalIgnoreCase)) return;
-
-                if (!int.TryParse(inputCapacity, out tourCapacity) || tourCapacity <= 0)
+                while (true)
                 {
-                    ConsoleUi.Error(TourErrorMessages.InvalidTourCapacity);
-                    continue;
-                }
+                    ConsoleUi.Prompt($"Enter tour name ({ConsoleUi.BackHint}): ");
+                    tourName = ConsoleUi.ReadInput();
 
+                    if (tourName is null || string.Equals(tourName, "exit", StringComparison.OrdinalIgnoreCase)) return;
+                    if (string.IsNullOrWhiteSpace(tourName) || tourName.Length > 50)
+                    {
+                        ConsoleUi.Error(TourErrorMessages.InvalidTourNameException);
+                        continue;
+                    }
+                    break;
+                }
+                while (true)
+                {
+                    ConsoleUi.Prompt($"Enter tour destination ({ConsoleUi.BackHint}): ");
+                    tourDestination = ConsoleUi.ReadInput();
+
+                    if (tourDestination is null || string.Equals(tourDestination, "exit", StringComparison.OrdinalIgnoreCase)) return;
+                    if (string.IsNullOrWhiteSpace(tourDestination) || tourDestination.Length > 20)
+                    {
+                        ConsoleUi.Error(TourErrorMessages.InvalidTourDestinationException);
+                        continue;
+                    }
+                    break;
+                }
+                while (true)
+                {
+                    ConsoleUi.Prompt($"Enter tour start date (dd.mm.yyyy) ({ConsoleUi.BackHint}): ");
+                    tourDate = ConsoleUi.ReadInput();
+
+                    if (tourDate is null || string.Equals(tourDate, "exit", StringComparison.OrdinalIgnoreCase))
+                        return;
+
+                    if (!DateTime.TryParseExact(tourDate, "dd.MM.yyyy",
+                        CultureInfo.InvariantCulture, DateTimeStyles.None, out startDate))
+                    {
+                        ConsoleUi.Error(TourErrorMessages.InvalidTourStartDateFormat);
+                        continue;
+                    }
+                    if (startDate <= DateTime.Now)
+                    {
+                        ConsoleUi.Error(TourErrorMessages.InvalidTourStartDateException);
+                        continue;
+                    }
+                    break;
+                }
+                while (true)
+                {
+                    ConsoleUi.Prompt($"Enter tour price ({ConsoleUi.BackHint}): ");
+                    inputPrice = ConsoleUi.ReadInput();
+
+                    if (inputPrice is null || string.Equals(inputPrice, "exit", StringComparison.OrdinalIgnoreCase))
+                        return;
+                    if (!TryParsePrice(inputPrice, out tourPrice) || tourPrice <= 0)
+                    {
+                        ConsoleUi.Error(TourErrorMessages.InvalidTourPrice);
+                        continue;
+                    }
+                    break;
+                }
+                while (true)
+                {
+                    ConsoleUi.Prompt($"Enter tour capacity ({ConsoleUi.BackHint}): ");
+                    inputCapacity = ConsoleUi.ReadInput();
+
+                    if (inputCapacity is null || string.Equals(inputCapacity, "exit", StringComparison.OrdinalIgnoreCase)) return;
+                    if (!int.TryParse(inputCapacity, out tourCapacity) || tourCapacity <= 0)
+                    {
+                        ConsoleUi.Error(TourErrorMessages.InvalidTourCapacity);
+                        continue;
+                    }
+                    break;
+                }
                 bool created = false;
                 ConsoleUi.RunOperation(() =>
                 {
@@ -188,8 +213,10 @@ namespace TourApplication.Controllers
 
             while (true)
             {
+                string? input;
+                int id;
                 ConsoleUi.Prompt($"Enter tour id ({ConsoleUi.BackHint}): ");
-                string? input = ConsoleUi.ReadInput();
+                input = ConsoleUi.ReadInput();
 
                 if (input is null ||
                     string.Equals(input, "exit", StringComparison.OrdinalIgnoreCase))
@@ -197,7 +224,7 @@ namespace TourApplication.Controllers
                     return;
                 }
 
-                if (!int.TryParse(input, out int id) || id <= 0)
+                if (!int.TryParse(input, out id) || id <= 0)
                 {
                     ConsoleUi.Error(TourWarningMessages.CorrectId);
                     continue;
@@ -256,78 +283,130 @@ namespace TourApplication.Controllers
 
                 if (existingTour is null) continue;
 
-                ConsoleUi.Prompt($"Enter tour name ({existingTour.Name}) ({ConsoleUi.BackHint}): ");
-                string? tourName = ConsoleUi.ReadInput();
+                string? tourName;
+                string? tourDestination;
+                DateTime startDate;
+                decimal tourPrice;
+                int tourCapacity;
 
-                if (tourName is null || string.Equals(tourName, "exit", StringComparison.OrdinalIgnoreCase))
-                    return;
-
-                if (string.IsNullOrWhiteSpace(tourName))
+                while (true)
                 {
-                    tourName = existingTour.Name;
+                    ConsoleUi.Prompt($"Enter tour name ({existingTour.Name}) ({ConsoleUi.BackHint}): ");
+                    tourName = ConsoleUi.ReadInput();
+
+                    if (tourName is null || string.Equals(tourName, "exit", StringComparison.OrdinalIgnoreCase))
+                        return;
+
+                    if (string.IsNullOrWhiteSpace(tourName))
+                    {
+                        tourName = existingTour.Name;
+                    }
+
+                    if (tourName.Length > 50)
+                    {
+                        ConsoleUi.Error(TourErrorMessages.InvalidTourNameException);
+                        continue;
+                    }
+
+                    break;
                 }
 
-                ConsoleUi.Prompt($"Enter tour destination ({existingTour.Destination}) ({ConsoleUi.BackHint}): ");
-                string? tourDestination = ConsoleUi.ReadInput();
-
-                if (tourDestination is null || string.Equals(tourDestination, "exit", StringComparison.OrdinalIgnoreCase)) return;
-
-                if (string.IsNullOrWhiteSpace(tourDestination))
+                while (true)
                 {
-                    tourDestination = existingTour.Destination;
+                    ConsoleUi.Prompt($"Enter tour destination ({existingTour.Destination}) ({ConsoleUi.BackHint}): ");
+                    tourDestination = ConsoleUi.ReadInput();
+
+                    if (tourDestination is null || string.Equals(tourDestination, "exit", StringComparison.OrdinalIgnoreCase))
+                        return;
+
+                    if (string.IsNullOrWhiteSpace(tourDestination))
+                    {
+                        tourDestination = existingTour.Destination;
+                    }
+
+                    if (tourDestination.Length > 20)
+                    {
+                        ConsoleUi.Error(TourErrorMessages.InvalidTourDestinationException);
+                        continue;
+                    }
+
+                    break;
                 }
 
-                ConsoleUi.Prompt($"Enter tour start date ({existingTour.StartDate:dd.MM.yyyy}) ({ConsoleUi.BackHint}): ");
-                string? tourDate = ConsoleUi.ReadInput();
-
-                if (tourDate is null || string.Equals(tourDate, "exit", StringComparison.OrdinalIgnoreCase))
-                    return;
-
-                DateTime startDate = existingTour.StartDate;
-
-                if (!string.IsNullOrWhiteSpace(tourDate))
+                while (true)
                 {
+                    ConsoleUi.Prompt($"Enter tour start date ({existingTour.StartDate:dd.MM.yyyy}) ({ConsoleUi.BackHint}): ");
+                    string? tourDate = ConsoleUi.ReadInput();
+
+                    if (tourDate is null || string.Equals(tourDate, "exit", StringComparison.OrdinalIgnoreCase))
+                        return;
+
+                    if (string.IsNullOrWhiteSpace(tourDate))
+                    {
+                        startDate = existingTour.StartDate;
+                        break;
+                    }
+
                     if (!DateTime.TryParseExact(tourDate, "dd.MM.yyyy",
                         CultureInfo.InvariantCulture, DateTimeStyles.None, out startDate))
                     {
                         ConsoleUi.Error(TourErrorMessages.InvalidTourStartDateFormat);
                         continue;
                     }
+
+                    if (startDate != existingTour.StartDate && startDate <= DateTime.Now)
+                    {
+                        ConsoleUi.Error(TourErrorMessages.InvalidTourStartDateException);
+                        continue;
+                    }
+
+                    break;
                 }
 
-                ConsoleUi.Prompt($"Enter tour price ({existingTour.Price}) ({ConsoleUi.BackHint}): ");
-                string? inputPrice = ConsoleUi.ReadInput();
-                decimal tourPrice;
-
-                if (inputPrice is null || string.Equals(inputPrice, "exit", StringComparison.OrdinalIgnoreCase))
-                    return;
-
-                if (string.IsNullOrWhiteSpace(inputPrice))
+                while (true)
                 {
-                    tourPrice = existingTour.Price;
+                    ConsoleUi.Prompt($"Enter tour price ({existingTour.Price}) ({ConsoleUi.BackHint}): ");
+                    string? inputPrice = ConsoleUi.ReadInput();
+
+                    if (inputPrice is null || string.Equals(inputPrice, "exit", StringComparison.OrdinalIgnoreCase))
+                        return;
+
+                    if (string.IsNullOrWhiteSpace(inputPrice))
+                    {
+                        tourPrice = existingTour.Price;
+                        break;
+                    }
+
+                    if (!TryParsePrice(inputPrice, out tourPrice) || tourPrice <= 0)
+                    {
+                        ConsoleUi.Error(TourErrorMessages.InvalidTourPrice);
+                        continue;
+                    }
+
+                    break;
                 }
 
-                if (!TryParsePrice(inputPrice, out tourPrice))
+                while (true)
                 {
-                    ConsoleUi.Error(TourErrorMessages.InvalidTourPrice);
-                    continue;
-                }
+                    ConsoleUi.Prompt($"Enter tour capacity ({existingTour.Capacity}) ({ConsoleUi.BackHint}): ");
+                    string? inputCapacity = ConsoleUi.ReadInput();
 
-                ConsoleUi.Prompt($"Enter tour capacity ({existingTour.Capacity}) ({ConsoleUi.BackHint}): ");
-                string? inputCapacity = ConsoleUi.ReadInput();
-                int tourCapacity;
+                    if (inputCapacity is null || string.Equals(inputCapacity, "exit", StringComparison.OrdinalIgnoreCase))
+                        return;
 
-                if (inputCapacity is null || string.Equals(inputCapacity, "exit", StringComparison.OrdinalIgnoreCase)) return;
+                    if (string.IsNullOrWhiteSpace(inputCapacity))
+                    {
+                        tourCapacity = existingTour.Capacity;
+                        break;
+                    }
 
-                if (string.IsNullOrWhiteSpace(inputCapacity))
-                {
-                    tourCapacity = existingTour.Capacity;
-                }
+                    if (!int.TryParse(inputCapacity, out tourCapacity) || tourCapacity <= 0)
+                    {
+                        ConsoleUi.Error(TourErrorMessages.InvalidTourCapacity);
+                        continue;
+                    }
 
-                if (!int.TryParse(inputCapacity, out tourCapacity) || tourCapacity <= 0)
-                {
-                    ConsoleUi.Error(TourErrorMessages.InvalidTourCapacity);
-                    continue;
+                    break;
                 }
 
                 bool updated = false;
@@ -475,6 +554,7 @@ namespace TourApplication.Controllers
         public void FilterTours()
         {
             bool hasTours = false;
+
             ConsoleUi.RunOperation(() =>
             {
                 var tours = _tourService.GetAll();
@@ -488,48 +568,71 @@ namespace TourApplication.Controllers
                 ConsoleUi.TourTable(tours);
                 hasTours = true;
             });
+
             if (!hasTours) return;
+
             while (true)
             {
-                ConsoleUi.Prompt($"Enter tour destination ({ConsoleUi.BackHint}): ");
-                string? tourDestination = ConsoleUi.ReadInput();
+                string? tourDestination;
+                DateTime? fromDate;
+                DateTime? toDate;
+                decimal? tourMinPrice;
+                decimal? tourMaxPrice;
+                SortType sortType;
 
-                if (tourDestination is null || string.Equals(tourDestination, "exit", StringComparison.OrdinalIgnoreCase)) return;
+                ConsoleUi.Prompt($"Enter tour destination ({ConsoleUi.BackHint}): ");
+                tourDestination = ConsoleUi.ReadInput();
+
+                if (tourDestination is null ||
+                    string.Equals(tourDestination, "exit", StringComparison.OrdinalIgnoreCase))
+                    return;
 
                 if (string.IsNullOrWhiteSpace(tourDestination))
                 {
                     tourDestination = null;
                 }
 
-                ConsoleUi.Prompt($"Enter from date (dd.mm.yyyy) ({ConsoleUi.BackHint}): ");
-                string? inputFromDate = ConsoleUi.ReadInput();
-
-                if (inputFromDate is null || string.Equals(inputFromDate, "exit", StringComparison.OrdinalIgnoreCase))
-                    return;
-
-                DateTime? fromDate = null;
-
-                if (!string.IsNullOrWhiteSpace(inputFromDate))
+                while (true)
                 {
+                    ConsoleUi.Prompt($"Enter from date (dd.mm.yyyy) ({ConsoleUi.BackHint}): ");
+                    string? inputFromDate = ConsoleUi.ReadInput();
+
+                    if (inputFromDate is null ||
+                        string.Equals(inputFromDate, "exit", StringComparison.OrdinalIgnoreCase))
+                        return;
+
+                    if (string.IsNullOrWhiteSpace(inputFromDate))
+                    {
+                        fromDate = null;
+                        break;
+                    }
+
                     if (!DateTime.TryParseExact(inputFromDate, "dd.MM.yyyy",
                         CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime parsedDate))
                     {
                         ConsoleUi.Error(TourErrorMessages.InvalidTourStartDateFormat);
                         continue;
                     }
+
                     fromDate = parsedDate;
+                    break;
                 }
 
-                ConsoleUi.Prompt($"Enter to date (dd.mm.yyyy) ({ConsoleUi.BackHint}): ");
-                string? inputToDate = ConsoleUi.ReadInput();
-
-                if (inputToDate is null || string.Equals(inputToDate, "exit", StringComparison.OrdinalIgnoreCase))
-                    return;
-
-                DateTime? toDate = null;
-
-                if (!string.IsNullOrWhiteSpace(inputToDate))
+                while (true)
                 {
+                    ConsoleUi.Prompt($"Enter to date (dd.mm.yyyy) ({ConsoleUi.BackHint}): ");
+                    string? inputToDate = ConsoleUi.ReadInput();
+
+                    if (inputToDate is null ||
+                        string.Equals(inputToDate, "exit", StringComparison.OrdinalIgnoreCase))
+                        return;
+
+                    if (string.IsNullOrWhiteSpace(inputToDate))
+                    {
+                        toDate = null;
+                        break;
+                    }
+
                     if (!DateTime.TryParseExact(inputToDate, "dd.MM.yyyy",
                         CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime parsedDate))
                     {
@@ -538,22 +641,31 @@ namespace TourApplication.Controllers
                     }
 
                     toDate = parsedDate;
+
+                    if (fromDate.HasValue && toDate.HasValue && fromDate > toDate)
+                    {
+                        ConsoleUi.Error(TourErrorMessages.InvalidFromAndToDate);
+                        continue;
+                    }
+
+                    break;
                 }
-                if (fromDate.HasValue && toDate.HasValue && fromDate > toDate)
+
+                while (true)
                 {
-                    ConsoleUi.Error(TourErrorMessages.InvalidFromAndToDate);
-                    continue;
-                }
+                    ConsoleUi.Prompt($"Enter min price ({ConsoleUi.BackHint}): ");
+                    string? inputMinPrice = ConsoleUi.ReadInput();
 
-                ConsoleUi.Prompt($"Enter min price ({ConsoleUi.BackHint}): ");
-                string? inputMinPrice = ConsoleUi.ReadInput();
-                decimal? tourMinPrice = null;
+                    if (inputMinPrice is null ||
+                        string.Equals(inputMinPrice, "exit", StringComparison.OrdinalIgnoreCase))
+                        return;
 
-                if (inputMinPrice is null || string.Equals(inputMinPrice, "exit", StringComparison.OrdinalIgnoreCase))
-                    return;
+                    if (string.IsNullOrWhiteSpace(inputMinPrice))
+                    {
+                        tourMinPrice = null;
+                        break;
+                    }
 
-                if (!string.IsNullOrWhiteSpace(inputMinPrice))
-                {
                     if (!TryParsePrice(inputMinPrice, out decimal minPrice))
                     {
                         ConsoleUi.Error(TourErrorMessages.InvalidTourPrice);
@@ -561,17 +673,24 @@ namespace TourApplication.Controllers
                     }
 
                     tourMinPrice = minPrice;
+                    break;
                 }
 
-                ConsoleUi.Prompt($"Enter tour max price ({ConsoleUi.BackHint}): ");
-                string? inputMaxPrice = ConsoleUi.ReadInput();
-                decimal? tourMaxPrice = null;
-
-                if (inputMaxPrice is null || string.Equals(inputMaxPrice, "exit", StringComparison.OrdinalIgnoreCase))
-                    return;
-
-                if (!string.IsNullOrWhiteSpace(inputMaxPrice))
+                while (true)
                 {
+                    ConsoleUi.Prompt($"Enter tour max price ({ConsoleUi.BackHint}): ");
+                    string? inputMaxPrice = ConsoleUi.ReadInput();
+
+                    if (inputMaxPrice is null ||
+                        string.Equals(inputMaxPrice, "exit", StringComparison.OrdinalIgnoreCase))
+                        return;
+
+                    if (string.IsNullOrWhiteSpace(inputMaxPrice))
+                    {
+                        tourMaxPrice = null;
+                        break;
+                    }
+
                     if (!TryParsePrice(inputMaxPrice, out decimal maxPrice))
                     {
                         ConsoleUi.Error(TourErrorMessages.InvalidTourPrice);
@@ -579,22 +698,36 @@ namespace TourApplication.Controllers
                     }
 
                     tourMaxPrice = maxPrice;
+
+                    if (tourMinPrice.HasValue && tourMaxPrice.HasValue &&
+                        tourMinPrice > tourMaxPrice)
+                    {
+                        ConsoleUi.Error(TourErrorMessages.InvalidMinAndMaxPrice);
+                        continue;
+                    }
+
+                    break;
                 }
 
-                ConsoleUi.Prompt($"Enter sort type (1 - ASC, 2 - DESC) ({ConsoleUi.BackHint}): ");
-                string? inputSort = ConsoleUi.ReadInput();
-
-                if (inputSort is null ||
-                    string.Equals(inputSort, "exit", StringComparison.OrdinalIgnoreCase))
-                    return;
-
-                if (!int.TryParse(inputSort, out int sort) || (sort != 1 && sort != 2))
+                while (true)
                 {
-                    ConsoleUi.Error("Invalid sort type.");
-                    continue;
-                }
+                    ConsoleUi.Prompt($"Enter sort type (1 - ASC, 2 - DESC) ({ConsoleUi.BackHint}): ");
+                    string? inputSort = ConsoleUi.ReadInput();
 
-                SortType sortType = (SortType)sort;
+                    if (inputSort is null ||
+                        string.Equals(inputSort, "exit", StringComparison.OrdinalIgnoreCase))
+                        return;
+
+                    if (!int.TryParse(inputSort, out int sort) ||
+                        (sort != 1 && sort != 2))
+                    {
+                        ConsoleUi.Error("Invalid sort type.");
+                        continue;
+                    }
+
+                    sortType = (SortType)sort;
+                    break;
+                }
 
                 ConsoleUi.RunOperation(() =>
                 {
