@@ -18,26 +18,11 @@ namespace Service.Services
         public void Create(RegisterModel user)
         {
             if (user is null) throw new Exception(RegisterErrorMessages.UserNotFound);
-            if (string.IsNullOrWhiteSpace(user.FullName)) throw new Exception(RegisterErrorMessages.FullNameRequired);
-
             user.FullName = user.FullName.Trim();
-            if (!Regex.IsMatch(user.FullName, @"^\p{L}+(?:['-]\p{L}+)*(?: +\p{L}+(?:['-]\p{L}+)*)+$")) throw new Exception(RegisterErrorMessages.InvalidFullName);
-
-            if (string.IsNullOrWhiteSpace(user.Email)) throw new Exception(RegisterErrorMessages.EmailRequired);
-
             user.Email = user.Email.Trim().ToLowerInvariant();
-            if (!Regex.IsMatch(user.Email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$")) throw new Exception(RegisterErrorMessages.InvalidEmail);
 
-            var existsUser = _unitOfWork.RegisterRepository
-                .Find(x => x.Email.ToLower() == user.Email)
-                .FirstOrDefault();
-            if (existsUser is not null) throw new Exception(RegisterErrorMessages.EmailAlreadyExists);
-
-            if (string.IsNullOrWhiteSpace(user.Password)) throw new Exception(RegisterErrorMessages.PasswordRequired);
-            if (!Regex.IsMatch(user.Password, @"^(?=.*\p{Lu})(?=.*\p{Ll})(?=.*\d)(?=.*[^\p{L}\d\s]).{8,}$")) throw new Exception(RegisterErrorMessages.InvalidPassword);
-
-            if (string.IsNullOrWhiteSpace(user.ConfirmPassword)) throw new Exception(RegisterErrorMessages.ConfirmPasswordRequired);
-            if (user.Password != user.ConfirmPassword) throw new Exception(RegisterErrorMessages.PasswordMismatch);
+            var existsUser = _unitOfWork.RegisterRepository.Find(x => x.Email.ToLower() == user.Email).FirstOrDefault();
+            if (existsUser is not null)throw new Exception(RegisterErrorMessages.EmailAlreadyExists);
 
             _unitOfWork.RegisterRepository.Create(user);
             _unitOfWork.SaveChanges();
@@ -71,8 +56,6 @@ namespace Service.Services
 
         public RegisterModel Login(string email, string password)
         {
-            if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))  throw new Exception(RegisterErrorMessages.LoginError);
-
             email = email.Trim().ToLowerInvariant();
             var user = _unitOfWork.RegisterRepository.Find(x => x.Email.ToLower() == email && x.Password == password).FirstOrDefault();
 

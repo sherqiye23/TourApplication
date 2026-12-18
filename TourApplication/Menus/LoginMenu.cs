@@ -18,7 +18,7 @@ namespace TourApplication.Menus
             new(exitNumber, "Exit")
         };
 
-            MenuScreen.Run("Home", "Welcome to Tour Booking System", options, back: exitNumber, pauseAfterAction: false);
+            MenuScreen.Run("Home", "Welcome to Tour Booking System", options, back: exitNumber, pauseAfterAction: true);
 
             if (ConsoleUi.Interactive)
             {

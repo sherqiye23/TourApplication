@@ -124,7 +124,7 @@ internal static class MenuScreen
         if (options[selected].Description is { } details)
             ConsoleUi.Write("  " + details, ConsoleColor.Gray, newline: true);
 
-        string controls = "  ↑ ↓  Move     Enter  Select     Esc  Back";
+        string controls = "    Move: ↑ ↓  --  Select:  Enter  --   Back:  Esc";
         ConsoleUi.Write(controls, ConsoleColor.DarkGray, newline: true);
     }
 
