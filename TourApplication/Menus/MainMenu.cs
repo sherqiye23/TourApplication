@@ -12,7 +12,7 @@ namespace TourApplication.Menus
         {
             var options = new List<MenuOption>
             {
-                //new(1, "Tour", () => TourMenu.Run(tours)),
+                new(1, "Tour", () => TourMenu.Run(tours)),
                 //new(2, "Booking", () => BookingMenu.Run(bookings, users)),
                 new(3, "Logout")
             };

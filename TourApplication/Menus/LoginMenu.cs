@@ -13,7 +13,15 @@ namespace TourApplication.Menus
             int exitNumber = ConsoleUi.Interactive ? 0 : 3;
             var options = new List<MenuOption>
         {
-            new(1, "Login", () => users.Login()),
+            new(1, "Login", () => 
+            {
+                users.Login();
+                if (users.LoggedInUser is not null)
+                {
+                    MainMenu.Run(tours, bookings, users);
+                    users.Logout();
+                }
+            }),
             new(2, "Register", () => users.CreateUser()),
             new(exitNumber, "Exit")
         };

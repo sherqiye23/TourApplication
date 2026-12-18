@@ -14,7 +14,6 @@ namespace TourApplication.Controllers
         {
             _registerService = registerService;
         }
-
         public void CreateUser()
         {
             while (true)
@@ -134,7 +133,6 @@ namespace TourApplication.Controllers
                 }
             }
         }
-
         public void Login()
         {
             while (true)
@@ -179,6 +177,10 @@ namespace TourApplication.Controllers
                     return;
                 }
             }
+        }
+        public void Logout()
+        {
+            LoggedInUser = null;
         }
     }
 }
