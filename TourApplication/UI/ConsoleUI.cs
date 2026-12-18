@@ -60,10 +60,19 @@ internal static class ConsoleUi
     }
     public static void TourTable(IEnumerable<TourModel> tours)
     {
-        int nameWidth = TableNameWidth(30);
-        Table(["ID", "NAME", "DESTINATION", "STARTDATE", "PRICE", "CAPACITY", "CREATEDDATE"], [5, nameWidth, 18, 22, 12, 10, 22],
-            tours.Select(tour =>
-                new[] { tour.Id.ToString(), tour.Name ?? "", tour.Destination ?? "", tour.StartDate.ToString("g"), tour.Price.ToString(), tour.Capacity.ToString(), tour.CreatedDate.ToString("g") }));
+        Table(
+            ["ID", "NAME", "DESTINATION", "START DATE", "PRICE", "CAPACITY", "CREATED DATE"],
+            [4, 20, 20, 12, 10, 8, 12],
+            tours.Select(tour => new[]
+            {
+            tour.Id.ToString(),
+            tour.Name ?? "",
+            tour.Destination ?? "",
+            tour.StartDate.ToString("dd.MM.yyyy"),
+            tour.Price.ToString("F2"),
+            tour.Capacity.ToString(),
+            tour.CreatedDate.ToString("dd.MM.yyyy")
+            }));
     }
     public static void MostBookedToursTable(
     IEnumerable<(TourModel Tour, int TotalBookedSeats)> tours)
@@ -147,16 +156,6 @@ internal static class ConsoleUi
             cells.Select((cell, index) => Fit(cell, widths[index]))).TrimEnd();
 
         int tableWidth = widths.Sum() + 2 * (widths.Length - 1);
-        if (Interactive && tableWidth + 2 >= Console.WindowWidth)
-        {
-            foreach (var row in rows)
-            {
-                for (int index = 0; index < headers.Length; index++)
-                    Write($"  {headers[index],-10} {row[index]}", ConsoleColor.Gray, newline: true);
-                Console.WriteLine();
-            }
-            return;
-        }
 
         if (!Interactive)
         {
