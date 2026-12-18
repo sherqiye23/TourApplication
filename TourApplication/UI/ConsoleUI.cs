@@ -28,7 +28,7 @@ internal static class ConsoleUi
 
     public static void Heading(string path)
     {
-        Write("  SHOP APPLICATION", ConsoleColor.Cyan, newline: true);
+        Write("  TOUR APPLICATION", ConsoleColor.Cyan, newline: true);
         Write("  " + path, ConsoleColor.White, newline: true);
         Write("  " + new string('─', Math.Clamp(Console.WindowWidth - 4, 1, 57)),
             ConsoleColor.DarkCyan, newline: true);
@@ -61,7 +61,7 @@ internal static class ConsoleUi
     public static void TourTable(IEnumerable<TourModel> tours)
     {
         int nameWidth = TableNameWidth(30);
-        Table(["ID", "NAME", "DESTINATION", "STARTDATE", "PRICE", "CAPACITY", "CREATEDDATE"], [5, nameWidth, 18],
+        Table(["ID", "NAME", "DESTINATION", "STARTDATE", "PRICE", "CAPACITY", "CREATEDDATE"], [5, nameWidth, 18, 22, 12, 10, 22],
             tours.Select(tour =>
                 new[] { tour.Id.ToString(), tour.Name ?? "", tour.Destination ?? "", tour.StartDate.ToString("g"), tour.Price.ToString(), tour.Capacity.ToString(), tour.CreatedDate.ToString("g") }));
     }
@@ -95,7 +95,7 @@ internal static class ConsoleUi
     {
         int nameWidth = TableNameWidth(70);
         Table(["ID", "FULLNAME", "EMAIL", "CREATEDDATE"],
-            [5, nameWidth, 10, 11, 12, 18],
+            [5, nameWidth, 30, 22],
             users.Select(user => new[]
             {
                 user.Id.ToString(), user.FullName ?? "", user.Email ?? "", user.CreatedDate.ToString("g")

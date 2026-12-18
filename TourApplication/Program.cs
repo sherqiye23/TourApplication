@@ -4,6 +4,8 @@ using Service.Services;
 using TourApplication.Controllers;
 using TourApplication.Menus;
 using TourApplication.UI;
+
+Console.OutputEncoding = System.Text.Encoding.UTF8;
 Console.WriteLine("!");
 
 using var context = new AppDbContext();
