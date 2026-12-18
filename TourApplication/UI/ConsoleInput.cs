@@ -1,7 +1,6 @@
 ﻿using System.Text;
 
-namespace ShopApplication.UI;
-
+namespace TourApplication.UI;
 internal static class ConsoleInput
 {
     public static string? ReadLine()
@@ -57,7 +56,6 @@ internal static class ConsoleInput
                     break;
             }
 
-            // Render only the part that fits beside the prompt.
             int width = Math.Max(1, Console.WindowWidth - left - 1);
             firstVisible = Math.Clamp(firstVisible, Math.Max(0, cursor - width), cursor);
             if (firstVisible > 0 && firstVisible < cursor && char.IsLowSurrogate(text[firstVisible]))

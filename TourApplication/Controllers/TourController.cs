@@ -5,7 +5,7 @@ using Service.Helpers.Constants.Warning;
 using Service.Helpers.Enums;
 using Service.Services;
 using Service.Services.IServices;
-using ShopApplication.UI;
+using TourApplication.UI;
 using System.Globalization;
 
 namespace TourApplication.Controllers

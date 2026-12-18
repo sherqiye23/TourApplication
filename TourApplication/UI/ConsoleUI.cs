@@ -1,9 +1,6 @@
-﻿//using Domain.Models;
+﻿using Domain.Models;
 
-using Domain.Enums;
-using Domain.Models;
-
-namespace ShopApplication.UI;
+namespace TourApplication.UI;
 
 internal static class ConsoleUi
 {
@@ -28,7 +25,6 @@ internal static class ConsoleUi
         action();
         return !_operationCancelled;
     }
-    //public static ShopAudio? Audio { get; set; }
 
     public static void Heading(string path)
     {
@@ -44,13 +40,11 @@ internal static class ConsoleUi
     public static void Success(string message)
     {
         Message("✔", message, ConsoleColor.Green);
-        //Audio?.Play(SoundCue.Success);
     }
 
     public static void Error(string message)
     {
         Message("✖", message, ConsoleColor.Red);
-        //Audio?.Play(SoundCue.Error);
     }
 
     public static void RunOperation(Action action)
