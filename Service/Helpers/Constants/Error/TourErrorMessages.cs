@@ -12,6 +12,8 @@
         public const string InvalidTourCapacity = "Capacity must be greater than 0";
         public const string EmptyTourTable = "No Tours";
         public const string InvalidTopCount = "Top count must be greater than 0";
-        public const string InvalidTourId = "TourId must be greater than 0";        
+        public const string InvalidTourId = "TourId must be greater than 0";
+        public const string InvalidCapacityUpdate = "Tour capacity cannot be less than the number of actively booked seats";
+        public const string InvalidMinAndMaxPrice = "Minimum price cannot be greater than maximum price";
     }
 }
