@@ -6,7 +6,6 @@ using Service.Helpers.Constants.Warning;
 using Service.Helpers.Enums;
 using Service.Services.IServices;
 using System.Globalization;
-using System.Net.NetworkInformation;
 using TourApplication.UI;
 
 namespace TourApplication.Controllers
@@ -270,6 +269,29 @@ namespace TourApplication.Controllers
                         ConsoleUi.Error(BookingErrorMessages.SeatCountReductionNotAllowed);
                         continue;
                     }
+                    bool valid = false;
+
+                    ConsoleUi.RunOperation(() =>
+                    {
+                        var tour = _tourService.GetById(existingBooking.TourId);
+                        var bookings = _bookingService.GetBookingsByTour(tour.Id);
+
+                        int bookedSeats = bookings
+                            .Where(x => x.Status == Status.Active && x.Id != id)
+                            .Sum(x => x.SeatCount);
+
+                        int availableSeats = tour.Capacity - bookedSeats;
+
+                        if (seatCount > availableSeats)
+                        {
+                            ConsoleUi.Error(BookingErrorMessages.NotEnoughSeats(availableSeats));
+                            return;
+                        }
+
+                        valid = true;
+                    });
+
+                    if (!valid) continue;
                     break;
                 }
                 if (seatCount > existingBooking.SeatCount)

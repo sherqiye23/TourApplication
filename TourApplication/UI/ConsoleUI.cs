@@ -92,12 +92,12 @@ internal static class ConsoleUi
     public static void BookingTable(IEnumerable<BookingModel> bookings)
     {
         int nameWidth = TableNameWidth(70);
-        Table(["ID", "CUSTOMERNAME", "SEATCOUNT", "STATUS", "TOURID", "CREATEDDATE"],
-            [5, nameWidth, 10, 11, 12, 18],
+        Table(["ID", "CUSTOMERNAME", "SEATCOUNT", "STATUS", "TOURID", "CREATEDDATE", "TOTALPRICE"],
+            [5, nameWidth, 10, 11, 12, 18, 12],
             bookings.Select(booking => new[]
             {
                 booking.Id.ToString(), booking.CustomerName ?? "", booking.SeatCount.ToString(),
-                booking.Status.ToString(), booking.TourId.ToString(), booking.CreatedDate.ToString("g")
+                booking.Status.ToString(), booking.TourId.ToString(), booking.CreatedDate.ToString("g"), booking.TotalPrice.ToString()
             }));
     }
     public static void UserTable(IEnumerable<RegisterModel> users)
