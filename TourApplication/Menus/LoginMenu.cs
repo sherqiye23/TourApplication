@@ -21,7 +21,7 @@ namespace TourApplication.Menus
                     MainMenu.Run(tours, bookings, users);
                     users.Logout();
                 }
-            }),
+            }) { PauseAfterAction = false },
             new(2, "Register", () => users.CreateUser()),
             new(exitNumber, "Exit")
         };

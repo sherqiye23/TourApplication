@@ -228,6 +228,34 @@ namespace TourApplication.Controllers
                     continue;
                 }
 
+                TourModel? tour = null;
+
+                ConsoleUi.RunOperation(() =>
+                {
+                    tour = _tourService.GetById(id);
+                });
+
+                if (tour is null) continue;
+
+                if (tour.Bookings.Count > 0)
+                {
+                    while (true)
+                    {
+                        ConsoleUi.Prompt($"This tour has {tour.Bookings.Count} bookings. Delete the tour and all its bookings? (yes/no): ");
+                        string? confirmation = ConsoleUi.ReadInput();
+
+                        if (confirmation is null ||
+                            string.Equals(confirmation, "exit", StringComparison.OrdinalIgnoreCase) ||
+                            string.Equals(confirmation, "no", StringComparison.OrdinalIgnoreCase))
+                            return;
+
+                        if (string.Equals(confirmation, "yes", StringComparison.OrdinalIgnoreCase))
+                            break;
+
+                        ConsoleUi.Error("Please enter yes or no.");
+                    }
+                }
+
                 bool deleted = false;
                 ConsoleUi.RunOperation(() =>
                 {

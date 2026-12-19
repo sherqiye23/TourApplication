@@ -31,8 +31,8 @@ namespace Service.Services
             if (booking is null) throw new Exception(BookingErrorMessages.BookingNotFound);
             var tour = _unitOfWork.TourRepository.GetById(booking.TourId, "Bookings");
             if (tour is null) throw new Exception(TourErrorMessages.TourNotFound);
-            booking.CustomerName = booking.CustomerName.Trim();
             if (string.IsNullOrWhiteSpace(booking.CustomerName)) throw new Exception(BookingErrorMessages.InvalidBookingCustomerNameException);
+            booking.CustomerName = booking.CustomerName.Trim();
 
             var user = _unitOfWork.RegisterRepository.Find(x => x.FullName.ToLower() == booking.CustomerName.ToLower()).FirstOrDefault();
             if (user is null) throw new Exception(RegisterErrorMessages.UserNotFound);
