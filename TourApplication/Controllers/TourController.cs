@@ -3,10 +3,8 @@ using Service.Helpers.Constants.Error;
 using Service.Helpers.Constants.Success;
 using Service.Helpers.Constants.Warning;
 using Service.Helpers.Enums;
-using Service.Services;
 using Service.Services.IServices;
 using System.Globalization;
-using System.Text.RegularExpressions;
 using TourApplication.UI;
 
 namespace TourApplication.Controllers
