@@ -5,8 +5,9 @@ using Service.Helpers.Constants.Success;
 using Service.Helpers.Constants.Warning;
 using Service.Helpers.Enums;
 using Service.Services.IServices;
-using TourApplication.UI;
 using System.Globalization;
+using System.Net.NetworkInformation;
+using TourApplication.UI;
 
 namespace TourApplication.Controllers
 {
@@ -25,7 +26,6 @@ namespace TourApplication.Controllers
             ConsoleUi.RunOperation(() =>
             {
                 var bookings = _bookingService.GetAll();
-
                 if (bookings.Count == 0)
                 {
                     ConsoleUi.Info(BookingErrorMessages.EmptyBookingTable);
@@ -46,8 +46,6 @@ namespace TourApplication.Controllers
                     ConsoleUi.Info(BookingErrorMessages.EmptyBookingTable);
                     return;
                 }
-
-                ConsoleUi.BookingTable(bookings);
                 hasBookings = true;
             });
             if (!hasBookings) return;
@@ -142,35 +140,44 @@ namespace TourApplication.Controllers
 
             while (true)
             {
-                ConsoleUi.Prompt($"Enter tour id ({ConsoleUi.BackHint}): ");
-                string? input = ConsoleUi.ReadInput();
-
-                if (input is null || string.Equals(input, "exit", StringComparison.OrdinalIgnoreCase)) return;
-
-                if (!int.TryParse(input, out int id) || id <= 0)
-                {
-                    ConsoleUi.Error(TourWarningMessages.CorrectId);
-                    continue;
-                }
-                TourModel? existingTour = null;
-
-                ConsoleUi.RunOperation(() =>
-                {
-                    existingTour = _tourService.GetById(id);
-                });
-
-                if (existingTour is null) continue;
-
-                ConsoleUi.Prompt($"Enter seat count ({ConsoleUi.BackHint}): ");
-                string? inputSeatCount = ConsoleUi.ReadInput();
                 int seatCount;
-
-                if (inputSeatCount is null || string.Equals(inputSeatCount, "exit", StringComparison.OrdinalIgnoreCase)) return;
-
-                if (!int.TryParse(inputSeatCount, out seatCount) || seatCount <= 0)
+                int id;
+                while (true)
                 {
-                    ConsoleUi.Error(BookingErrorMessages.InvalidSeatCount);
-                    continue;
+                    ConsoleUi.Prompt($"Enter tour id ({ConsoleUi.BackHint}): ");
+                    string? input = ConsoleUi.ReadInput();
+
+                    if (input is null || string.Equals(input, "exit", StringComparison.OrdinalIgnoreCase)) return;
+
+                    if (!int.TryParse(input, out id) || id <= 0)
+                    {
+                        ConsoleUi.Error(TourWarningMessages.CorrectId);
+                        continue;
+                    }
+                    TourModel? existingTour = null;
+
+                    ConsoleUi.RunOperation(() =>
+                    {
+                        existingTour = _tourService.GetById(id);
+                    });
+
+                    if (existingTour is null) continue;
+                    break;
+                }
+
+                while (true)
+                {
+                    ConsoleUi.Prompt($"Enter seat count ({ConsoleUi.BackHint}): ");
+                    string? inputSeatCount = ConsoleUi.ReadInput();
+
+                    if (inputSeatCount is null || string.Equals(inputSeatCount, "exit", StringComparison.OrdinalIgnoreCase)) return;
+
+                    if (!int.TryParse(inputSeatCount, out seatCount) || seatCount <= 0)
+                    {
+                        ConsoleUi.Error(BookingErrorMessages.InvalidSeatCount);
+                        continue;
+                    }
+                    break;
                 }
 
                 bool created = false;
@@ -215,39 +222,85 @@ namespace TourApplication.Controllers
 
             while (true)
             {
-                ConsoleUi.Prompt($"Enter booking id ({ConsoleUi.BackHint}): ");
-                string? input = ConsoleUi.ReadInput();
-
-                if (input is null || string.Equals(input, "exit", StringComparison.OrdinalIgnoreCase)) return;
-
-                if (!int.TryParse(input, out int id) || id <= 0)
-                {
-                    ConsoleUi.Error(BookingWarningMessages.CorrectId);
-                    continue;
-                }
-                BookingModel? existingBooking = null;
-
-                ConsoleUi.RunOperation(() =>
-                {
-                    existingBooking = _bookingService.GetById(id);
-                });
-
-                if (existingBooking is null) continue;
-
-                ConsoleUi.Prompt($"Enter seat count ({existingBooking.SeatCount}) ({ConsoleUi.BackHint}): ");
-                string? inputSeatCount = ConsoleUi.ReadInput();
+                int id;
                 int seatCount;
-
-                if (inputSeatCount is null || string.Equals(inputSeatCount, "exit", StringComparison.OrdinalIgnoreCase)) return;
-
-                if (string.IsNullOrWhiteSpace(inputSeatCount))
+                BookingModel? existingBooking = null;
+                while (true)
                 {
-                    seatCount = existingBooking.SeatCount;
+                    ConsoleUi.Prompt($"Enter booking id ({ConsoleUi.BackHint}): ");
+                    string? input = ConsoleUi.ReadInput();
+
+                    if (input is null || string.Equals(input, "exit", StringComparison.OrdinalIgnoreCase)) return;
+
+                    if (!int.TryParse(input, out id) || id <= 0)
+                    {
+                        ConsoleUi.Error(BookingWarningMessages.CorrectId);
+                        continue;
+                    }
+                    ConsoleUi.RunOperation(() =>
+                    {
+                        existingBooking = _bookingService.GetById(id);
+                    });
+                    if (existingBooking is null) continue;
+                    if (existingBooking.Status == Status.Cancelled)
+                    {
+                        ConsoleUi.Error(BookingErrorMessages.CancelledBookingUpdate);
+                        continue;
+                    }
+                    break;
                 }
-                else if (!int.TryParse(inputSeatCount, out seatCount) || seatCount <= 0)
+                while (true)
                 {
-                    ConsoleUi.Error(BookingErrorMessages.InvalidSeatCount);
-                    continue;
+                    ConsoleUi.Prompt($"Enter seat count ({existingBooking.SeatCount}) ({ConsoleUi.BackHint}): ");
+                    string? inputSeatCount = ConsoleUi.ReadInput();
+
+                    if (inputSeatCount is null || string.Equals(inputSeatCount, "exit", StringComparison.OrdinalIgnoreCase)) return;
+
+                    if (string.IsNullOrWhiteSpace(inputSeatCount))
+                    {
+                        seatCount = existingBooking.SeatCount;
+                    }
+                    else if (!int.TryParse(inputSeatCount, out seatCount) || seatCount <= 0)
+                    {
+                        ConsoleUi.Error(BookingErrorMessages.InvalidSeatCount);
+                        continue;
+                    }
+                    if (seatCount < existingBooking.SeatCount)
+                    {
+                        ConsoleUi.Error(BookingErrorMessages.SeatCountReductionNotAllowed);
+                        continue;
+                    }
+                    break;
+                }
+                if (seatCount > existingBooking.SeatCount)
+                {
+                    TourModel? tour = null;
+
+                    ConsoleUi.RunOperation(() =>
+                    {
+                        tour = _tourService.GetById(existingBooking.TourId);
+                    });
+
+                    if (tour is null) continue;
+
+                    int difference = seatCount - existingBooking.SeatCount;
+                    while (true)
+                    {
+                        ConsoleUi.Prompt($"Each of the {difference} additional seats will cost {tour.Price:F2} AZN. Do you agree? (yes/no) ({ConsoleUi.BackHint}): ");
+                        string? confirmation = ConsoleUi.ReadInput();
+
+                        if (confirmation is null ||
+                            string.Equals(confirmation, "exit", StringComparison.OrdinalIgnoreCase) ||
+                            string.Equals(confirmation, "no", StringComparison.OrdinalIgnoreCase))
+                        {
+                            return;
+                        }
+
+                        if (string.Equals(confirmation, "yes", StringComparison.OrdinalIgnoreCase))
+                            break;
+
+                        ConsoleUi.Error("Please enter yes or no.");
+                    }
                 }
 
                 bool updated = false;
@@ -412,54 +465,63 @@ namespace TourApplication.Controllers
             if (!hasBookings) return;
             while (true)
             {
-                ConsoleUi.Prompt($"Enter booking status (1 - Active, 2 - Cancelled) ({ConsoleUi.BackHint}): ");
-                string? inputStatus = ConsoleUi.ReadInput();
-
-                if (inputStatus is null || string.Equals(inputStatus, "exit", StringComparison.OrdinalIgnoreCase))
-                    return;
-
                 Status? status = null;
-                if (!string.IsNullOrWhiteSpace(inputStatus))
-                {
-                    if (!int.TryParse(inputStatus, out int bookStatus)
-                        || (bookStatus != 1 && bookStatus != 2))
-                    {
-                        ConsoleUi.Error("Invalid status type.");
-                        continue;
-                    }
-
-                    status = (Status)bookStatus;
-                }
-
-                ConsoleUi.Prompt($"Enter from date (dd.mm.yyyy) ({ConsoleUi.BackHint}): ");
-                string? inputFromDate = ConsoleUi.ReadInput();
-
-                if (inputFromDate is null || string.Equals(inputFromDate, "exit", StringComparison.OrdinalIgnoreCase))
-                    return;
-
                 DateTime? fromDate = null;
-
-                if (!string.IsNullOrWhiteSpace(inputFromDate))
-                {
-                    if (!DateTime.TryParseExact(inputFromDate, "dd.MM.yyyy",
-                        CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime parsedDate))
-                    {
-                        ConsoleUi.Error(BookingErrorMessages.InvalidBookingCreatedDateFormat);
-                        continue;
-                    }
-                    fromDate = parsedDate;
-                }
-
-                ConsoleUi.Prompt($"Enter to date (dd.mm.yyyy) ({ConsoleUi.BackHint}): ");
-                string? inputToDate = ConsoleUi.ReadInput();
-
-                if (inputToDate is null || string.Equals(inputToDate, "exit", StringComparison.OrdinalIgnoreCase))
-                    return;
-
                 DateTime? toDate = null;
-
-                if (!string.IsNullOrWhiteSpace(inputToDate))
+                SortType sortType;
+                while (true)
                 {
+                    ConsoleUi.Prompt($"Enter booking status (1 - Active, 2 - Cancelled) ({ConsoleUi.BackHint}): ");
+                    string? inputStatus = ConsoleUi.ReadInput();
+
+                    if (inputStatus is null || string.Equals(inputStatus, "exit", StringComparison.OrdinalIgnoreCase))
+                        return;
+
+                    if (!string.IsNullOrWhiteSpace(inputStatus))
+                    {
+                        if (!int.TryParse(inputStatus, out int bookStatus)
+                            || (bookStatus != 1 && bookStatus != 2))
+                        {
+                            ConsoleUi.Error(BookingErrorMessages.InvalidStatusType);
+                            continue;
+                        }
+
+                        status = (Status)bookStatus;
+                    }
+                    break;
+                }
+                while (true)
+                {
+                    ConsoleUi.Prompt($"Enter from date (dd.mm.yyyy) ({ConsoleUi.BackHint}): ");
+                    string? inputFromDate = ConsoleUi.ReadInput();
+
+                    if (inputFromDate is null || string.Equals(inputFromDate, "exit", StringComparison.OrdinalIgnoreCase))
+                        return;
+
+                    if (!string.IsNullOrWhiteSpace(inputFromDate))
+                    {
+                        if (!DateTime.TryParseExact(inputFromDate, "dd.MM.yyyy",
+                            CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime parsedDate))
+                        {
+                            ConsoleUi.Error(BookingErrorMessages.InvalidBookingCreatedDateFormat);
+                            continue;
+                        }
+                        fromDate = parsedDate;
+                    }
+                    break;
+                }
+                while (true)
+                {
+                    ConsoleUi.Prompt($"Enter to date (dd.mm.yyyy) ({ConsoleUi.BackHint}): ");
+                    string? inputToDate = ConsoleUi.ReadInput();
+
+                    if (inputToDate is null || string.Equals(inputToDate, "exit", StringComparison.OrdinalIgnoreCase))
+                        return;
+                    if (string.IsNullOrWhiteSpace(inputToDate))
+                    {
+                        toDate = null;
+                        break;
+                    }
                     if (!DateTime.TryParseExact(inputToDate, "dd.MM.yyyy",
                         CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime parsedDate))
                     {
@@ -467,26 +529,31 @@ namespace TourApplication.Controllers
                         continue;
                     }
                     toDate = parsedDate;
+
+                    if (fromDate.HasValue && toDate.HasValue && fromDate > toDate)
+                    {
+                        ConsoleUi.Error(BookingErrorMessages.InvalidFromAndToDate);
+                        continue;
+                    }
+                    break;
                 }
-                if (fromDate.HasValue && toDate.HasValue && fromDate > toDate)
+                while (true)
                 {
-                    ConsoleUi.Error(BookingErrorMessages.InvalidFromAndToDate);
-                    continue;
+                    ConsoleUi.Prompt($"Enter sort type (1 - ASC, 2 - DESC) ({ConsoleUi.BackHint}): ");
+                    string? inputSort = ConsoleUi.ReadInput();
+
+                    if (inputSort is null || string.Equals(inputSort, "exit", StringComparison.OrdinalIgnoreCase))
+                        return;
+
+                    if (!int.TryParse(inputSort, out int sort) || (sort != 1 && sort != 2))
+                    {
+                        ConsoleUi.Error("Invalid sort type.");
+                        continue;
+                    }
+
+                    sortType = (SortType)sort;
+                    break;
                 }
-
-                ConsoleUi.Prompt($"Enter sort type (1 - ASC, 2 - DESC) ({ConsoleUi.BackHint}): ");
-                string? inputSort = ConsoleUi.ReadInput();
-
-                if (inputSort is null || string.Equals(inputSort, "exit", StringComparison.OrdinalIgnoreCase))
-                    return;
-
-                if (!int.TryParse(inputSort, out int sort) || (sort != 1 && sort != 2))
-                {
-                    ConsoleUi.Error("Invalid sort type.");
-                    continue;
-                }
-
-                SortType sortType = (SortType)sort;
 
                 ConsoleUi.RunOperation(() =>
                 {
