@@ -141,6 +141,8 @@ namespace TourApplication.Controllers
             {
                 int seatCount;
                 int id;
+                int availableSeats;
+                TourModel? existingTour = null;
                 while (true)
                 {
                     ConsoleUi.Prompt($"Enter tour id ({ConsoleUi.BackHint}): ");
@@ -153,7 +155,6 @@ namespace TourApplication.Controllers
                         ConsoleUi.Error(TourWarningMessages.CorrectId);
                         continue;
                     }
-                    TourModel? existingTour = null;
 
                     ConsoleUi.RunOperation(() =>
                     {
@@ -161,6 +162,14 @@ namespace TourApplication.Controllers
                     });
 
                     if (existingTour is null) continue;
+                    if (existingTour.StartDate <= DateTime.Now)
+                    {
+                        ConsoleUi.Error(BookingErrorMessages.TourAlreadyStarted);
+                        continue;
+                    }
+                    availableSeats = existingTour.Capacity - existingTour.Bookings
+                        .Where(x => x.Status == Status.Active)
+                        .Sum(x => x.SeatCount);
                     break;
                 }
 
@@ -174,6 +183,11 @@ namespace TourApplication.Controllers
                     if (!int.TryParse(inputSeatCount, out seatCount) || seatCount <= 0)
                     {
                         ConsoleUi.Error(BookingErrorMessages.InvalidSeatCount);
+                        continue;
+                    }
+                    if (seatCount > availableSeats)
+                    {
+                        ConsoleUi.Error(BookingErrorMessages.NotEnoughSeats(availableSeats));
                         continue;
                     }
                     break;
@@ -244,6 +258,20 @@ namespace TourApplication.Controllers
                     if (existingBooking.Status == Status.Cancelled)
                     {
                         ConsoleUi.Error(BookingErrorMessages.CancelledBookingUpdate);
+                        continue;
+                    }
+                    TourModel? bookingTour = null;
+
+                    ConsoleUi.RunOperation(() =>
+                    {
+                        bookingTour = _tourService.GetById(existingBooking.TourId);
+                    });
+
+                    if (bookingTour is null) continue;
+
+                    if (bookingTour.StartDate <= DateTime.Now)
+                    {
+                        ConsoleUi.Error(BookingErrorMessages.TourAlreadyStarted);
                         continue;
                     }
                     break;
@@ -405,6 +433,11 @@ namespace TourApplication.Controllers
 
                 if (keyword is null || string.Equals(keyword, "exit", StringComparison.OrdinalIgnoreCase))
                     return;
+                if (keyword.Length > 100)
+                {
+                    ConsoleUi.Error(BookingErrorMessages.KeywordTooLong);
+                    continue;
+                }
                 if (string.IsNullOrWhiteSpace(keyword))
                 {
                     ConsoleUi.RunOperation(() =>

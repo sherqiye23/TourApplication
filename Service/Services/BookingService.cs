@@ -31,6 +31,7 @@ namespace Service.Services
             if (booking is null) throw new Exception(BookingErrorMessages.BookingNotFound);
             var tour = _unitOfWork.TourRepository.GetById(booking.TourId, "Bookings");
             if (tour is null) throw new Exception(TourErrorMessages.TourNotFound);
+            if (tour.StartDate <= DateTime.Now) throw new Exception(BookingErrorMessages.TourAlreadyStarted);
             if (string.IsNullOrWhiteSpace(booking.CustomerName)) throw new Exception(BookingErrorMessages.InvalidBookingCustomerNameException);
             booking.CustomerName = booking.CustomerName.Trim();
 
@@ -66,10 +67,16 @@ namespace Service.Services
             DateTime? toDate,
             SortType sortType)
         {
+            DateTime? nextDate = null;
+
+            if (toDate.HasValue && toDate.Value.Date < DateTime.MaxValue.Date)
+            {
+                nextDate = toDate.Value.Date.AddDays(1);
+            }
             var finded = _unitOfWork.BookingRepository.Find(x =>
-            (status == null || x.Status == status) &&
-            (fromDate == null || x.CreatedDate >= fromDate) &&
-            (toDate == null || x.CreatedDate < toDate.Value.AddDays(1)));
+                (status == null || x.Status == status) &&
+                (fromDate == null || x.CreatedDate >= fromDate) &&
+                (nextDate == null || x.CreatedDate < nextDate));
 
             if (sortType == SortType.ASC) finded = finded.OrderBy(p => p.SeatCount).ToList();
             else finded = finded.OrderByDescending(p => p.SeatCount).ToList();
@@ -107,7 +114,7 @@ namespace Service.Services
             if (existingBooking.Status == Status.Cancelled) throw new Exception(BookingErrorMessages.CancelledBookingUpdate);
             var tour = _unitOfWork.TourRepository.GetById(existingBooking.TourId, "Bookings");
             if (tour is null) throw new Exception(TourErrorMessages.TourNotFound);
-
+            if (tour.StartDate <= DateTime.Now) throw new Exception(BookingErrorMessages.TourAlreadyStarted);
             int count = 0;
             foreach (var book in tour.Bookings)
             {
@@ -122,7 +129,7 @@ namespace Service.Services
             if (difference > 0) existingBooking.TotalPrice += difference * tour.Price;
 
             existingBooking.SeatCount = booking.SeatCount;
-            
+
             _unitOfWork.BookingRepository.Update(existingBooking);
             _unitOfWork.SaveChanges();
         }

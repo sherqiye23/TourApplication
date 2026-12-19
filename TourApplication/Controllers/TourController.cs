@@ -162,7 +162,7 @@ namespace TourApplication.Controllers
                     inputCapacity = ConsoleUi.ReadInput();
 
                     if (inputCapacity is null || string.Equals(inputCapacity, "exit", StringComparison.OrdinalIgnoreCase)) return;
-                    if (!int.TryParse(inputCapacity, out tourCapacity) || tourCapacity <= 0)
+                    if (!int.TryParse(inputCapacity, out tourCapacity) || tourCapacity <= 0 || tourCapacity > 1000)
                     {
                         ConsoleUi.Error(TourErrorMessages.InvalidTourCapacity);
                         continue;
@@ -477,6 +477,11 @@ namespace TourApplication.Controllers
                 string? keyword = ConsoleUi.ReadInput();
 
                 if (keyword is null || string.Equals(keyword, "exit", StringComparison.OrdinalIgnoreCase)) return;
+                if (keyword.Length > 50)
+                {
+                    ConsoleUi.Error(TourErrorMessages.KeywordTooLong);
+                    continue;
+                }
                 if (string.IsNullOrWhiteSpace(keyword))
                 {
                     ConsoleUi.RunOperation(() =>
@@ -612,6 +617,11 @@ namespace TourApplication.Controllers
                 if (tourDestination is null ||
                     string.Equals(tourDestination, "exit", StringComparison.OrdinalIgnoreCase))
                     return;
+                if (tourDestination.Length > 20)
+                {
+                    ConsoleUi.Error(TourErrorMessages.DestinationTooLong);
+                    continue;
+                }
 
                 if (string.IsNullOrWhiteSpace(tourDestination))
                 {
@@ -780,8 +790,11 @@ namespace TourApplication.Controllers
         private static bool TryParsePrice(string input, out decimal price)
         {
             const NumberStyles style = NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint;
-            return decimal.TryParse(input.Replace(',', '.'), style, CultureInfo.InvariantCulture, out price)
-                && price >= 0;
+            return decimal.TryParse(input.Replace(',', '.'), style,
+                CultureInfo.InvariantCulture, out price)
+                && price >= 0
+                && price <= 10_000m
+                && decimal.Round(price, 2) == price;
         }
 
     }
