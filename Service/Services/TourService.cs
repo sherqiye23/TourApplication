@@ -66,7 +66,7 @@ namespace Service.Services
         }
         public TourModel GetById(int tourId)
         {
-            var tour = _unitOfWork.TourRepository.GetById(tourId);
+            var tour = _unitOfWork.TourRepository.GetById(tourId, "Bookings");
             if (tour is null) throw new Exception(TourErrorMessages.TourNotFound);
             return tour;
         }

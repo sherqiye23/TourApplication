@@ -57,9 +57,8 @@ namespace Service.Services
         public RegisterModel Login(string email, string password)
         {
             email = email.Trim().ToLowerInvariant();
-            var user = _unitOfWork.RegisterRepository.Find(x => x.Email.ToLower() == email && x.Password == password).FirstOrDefault();
-
-            if (user is null) throw new Exception(RegisterErrorMessages.LoginError);
+            var user = _unitOfWork.RegisterRepository.Find(x => x.Email.ToLower() == email).FirstOrDefault();
+            if (user is null || user.Password != password) throw new Exception(RegisterErrorMessages.LoginError);
             return user;
         }
 
@@ -85,9 +84,6 @@ namespace Service.Services
 
             if (string.IsNullOrWhiteSpace(user.Password)) throw new Exception(RegisterErrorMessages.PasswordRequired);
             if (!Regex.IsMatch(user.Password, @"^(?=.*\p{Lu})(?=.*\p{Ll})(?=.*\d)(?=.*[^\p{L}\d\s]).{8,}$")) throw new Exception(RegisterErrorMessages.InvalidPassword);
-
-            if (string.IsNullOrWhiteSpace(user.ConfirmPassword)) throw new Exception(RegisterErrorMessages.ConfirmPasswordRequired);
-            if (user.Password != user.ConfirmPassword) throw new Exception(RegisterErrorMessages.PasswordMismatch);
 
             findedUser.FullName = user.FullName;
             findedUser.Email = user.Email;

@@ -120,7 +120,6 @@ namespace TourApplication.Controllers
                         FullName = fullName,
                         Email = email,
                         Password = password,
-                        ConfirmPassword = confirmPassword
                     });
 
                     created = true;

@@ -3,6 +3,7 @@
 internal sealed record MenuOption(int Number, string Label, Action? Action = null)
 {
     public string? Description { get; init; }
+    public bool PauseAfterAction { get; init; } = true;
 }
 
 internal static class MenuScreen
@@ -46,7 +47,7 @@ internal static class MenuScreen
             ConsoleUi.Heading($"{path} / {option.Label}");
             Console.WriteLine();
 
-            if (ConsoleUi.RunMenuAction(option.Action))
+            if (ConsoleUi.RunMenuAction(option.Action) && option.PauseAfterAction)
             {
                 Console.WriteLine();
                 ConsoleUi.Write("  Press any key to return to the menu", ConsoleColor.DarkGray, newline: true);
