@@ -37,7 +37,7 @@ namespace TourApplication.Controllers
                         continue;
                     }
 
-                    if (!Regex.IsMatch(fullName, @"^\p{L}+(?:['-]\p{L}+)*(?: +\p{L}+(?:['-]\p{L}+)*)+$"))
+                    if (fullName.Length > 100 || !Regex.IsMatch(fullName, @"^\p{L}+(?:['-]\p{L}+)*(?: +\p{L}+(?:['-]\p{L}+)*)+$"))
                     {
                         ConsoleUi.Error(RegisterErrorMessages.InvalidFullName);
                         continue;
@@ -59,7 +59,7 @@ namespace TourApplication.Controllers
                         continue;
                     }
 
-                    if (!Regex.IsMatch(email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
+                    if (email.Length > 254 || !Regex.IsMatch(email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
                     {
                         ConsoleUi.Error(RegisterErrorMessages.InvalidEmail);
                         continue;
@@ -82,7 +82,7 @@ namespace TourApplication.Controllers
                         continue;
                     }
 
-                    if (!Regex.IsMatch(password, @"^(?=.*\p{Lu})(?=.*\p{Ll})(?=.*\d)(?=.*[^\p{L}\d\s]).{8,}$"))
+                    if (password.Length > 128 || !Regex.IsMatch(password, @"^(?=.*\p{Lu})(?=.*\p{Ll})(?=.*\d)(?=.*[^\p{L}\d\s]).{8,}$"))
                     {
                         ConsoleUi.Error(RegisterErrorMessages.InvalidPassword);
                         continue;
@@ -145,7 +145,11 @@ namespace TourApplication.Controllers
                     ConsoleUi.Error(RegisterErrorMessages.InvalidEmail);
                     continue;
                 }
-
+                if (email.Length > 254)
+                {
+                    ConsoleUi.Error(RegisterErrorMessages.EmailTooLong);
+                    continue;
+                }
                 if (string.IsNullOrWhiteSpace(email))
                 {
                     ConsoleUi.Error(RegisterErrorMessages.EmailRequired);
@@ -156,7 +160,11 @@ namespace TourApplication.Controllers
                 string? password = ConsoleUi.ReadInput();
 
                 if (password is null || string.Equals(password, "exit", StringComparison.OrdinalIgnoreCase)) return;
-
+                if (password.Length > 128)
+                {
+                    ConsoleUi.Error(RegisterErrorMessages.PasswordTooLong);
+                    continue;
+                }
                 if (string.IsNullOrWhiteSpace(password))
                 {
                     ConsoleUi.Error(RegisterErrorMessages.PasswordRequired);

@@ -1,6 +1,5 @@
 ﻿using Domain.Models;
 using Microsoft.EntityFrameworkCore;
-using System.Reflection.Emit;
 
 namespace Repository.Data
 {
@@ -26,10 +25,6 @@ namespace Repository.Data
             modelBuilder.Entity<RegisterModel>()
                 .HasIndex(x => x.Email)
                 .IsUnique();
-            modelBuilder.Entity<BookingModel>()
-                .HasOne(x => x.Tour)
-                .WithMany(x => x.Bookings)
-                .HasForeignKey(x => x.TourId);
             modelBuilder.Entity<BookingModel>()
                 .HasOne(x => x.Tour)
                 .WithMany(x => x.Bookings)
